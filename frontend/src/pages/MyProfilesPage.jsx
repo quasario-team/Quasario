@@ -1,10 +1,15 @@
-import { useEffect, useState } from "react";
+import { createElement, useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { readApiError } from "../api/client";
 import { activateProfile, deleteProfile, getMyProfiles } from "../api/profiles";
 import { useAuth } from "../auth/useAuth";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { messageFor } from "../messages";
+
+// A photo tag (built with createElement, like the TextInput box).
+function Photo({ url, alt }) {
+  return createElement("img", { src: url, alt });
+}
 
 // The same limit as the backend (ProfileService): at most 5 profiles.
 const MAX_PROFILES = 5;
@@ -69,8 +74,8 @@ export function MyProfilesPage() {
         <button
           className="back-button"
           type="button"
-          onClick={() => navigate("/settings")}
-          aria-label="Back"
+          onClick={() => navigate("/")}
+          aria-label="Back to home"
         >
           ←
         </button>
@@ -86,15 +91,36 @@ export function MyProfilesPage() {
         <>
           {profiles.map((profile) => (
             <section className="panel" key={profile.id}>
-              <h2>
-                {profile.display_name}{" "}
-                {profile.is_active && (
-                  <span className="brand-dark">· Active</span>
-                )}
-              </h2>
-              <span className="chip">
-                {profile.job_title.name} · {profile.city.name}
-              </span>
+              {/* Top of the card: name and job on the left, the round photo on the right.
+                  A click opens the page of this profile, as other people see it. */}
+              <NavLink
+                className="my-profile-top"
+                to={`/p/${profile.id}`}
+                aria-label={`Open the page of ${profile.display_name}`}
+              >
+                <div className="my-profile-text">
+                  <h2>
+                    {profile.display_name}{" "}
+                    {profile.is_active && (
+                      <span className="brand-dark">· Active</span>
+                    )}
+                  </h2>
+                  <span className="chip">
+                    {profile.job_title.name} · {profile.city.name}
+                  </span>
+                  <span className="link-button">View my page →</span>
+                </div>
+                <div className="result-avatar">
+                  {profile.profile_image ? (
+                    <Photo
+                      url={profile.profile_image}
+                      alt={profile.display_name}
+                    />
+                  ) : (
+                    profile.display_name.charAt(0).toUpperCase()
+                  )}
+                </div>
+              </NavLink>
               <div className="profile-card-actions">
                 {!profile.is_active && (
                   <button

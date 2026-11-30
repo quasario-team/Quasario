@@ -5,17 +5,20 @@ import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { ChangePasswordPage } from "./pages/ChangePasswordPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { HomePage } from "./pages/HomePage";
+import { MapPage } from "./pages/MapPage";
 import { MyProfilesPage } from "./pages/MyProfilesPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
 import { ProfileFormPage } from "./pages/ProfileFormPage";
+import { PublicProfilePage } from "./pages/PublicProfilePage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
+import { SavedPage } from "./pages/SavedPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { SignInPage } from "./pages/SignInPage";
 import { SignUpPage } from "./pages/SignUpPage";
 
 // The map of the site: every address and the page it shows.
-// Phase 2 adds the profile pages.
+// Phase 2 adds the profile pages; phase 3 adds the pages a visitor can browse.
 export default function App() {
   return (
     <Routes>
@@ -23,6 +26,10 @@ export default function App() {
       <Route path="/" element={<HomePage />} />
       {/* The email link opens this page, so it works signed in or not. */}
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      {/* The page of a service provider: a visitor can open it too. */}
+      <Route path="/p/:id" element={<PublicProfilePage />} />
+      {/* The map of the service providers: a visitor can open it too. */}
+      <Route path="/map" element={<MapPage />} />
 
       {/* Guests only */}
       <Route element={<GuestOnly />}>
@@ -40,6 +47,8 @@ export default function App() {
         <Route path="/profiles/new" element={<ProfileFormPage />} />
         <Route path="/profiles/:id/edit" element={<ProfileFormPage />} />
         <Route path="/onboarding" element={<OnboardingPage />} />
+        {/* Phase 3: the providers my active profile saved. */}
+        <Route path="/saved" element={<SavedPage />} />
       </Route>
 
       {/* Admin only */}
