@@ -1,9 +1,18 @@
+import "leaflet/dist/leaflet.css";
 import { createElement, useEffect, useState } from "react";
+import {
+  MapContainer,
+  Marker,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 import { readApiError } from "../api/client";
 import { deleteLocation, getLocation, saveLocation } from "../api/profiles";
 import { messageFor } from "../messages";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ImagePickerButton } from "./ImagePickerButton";
+import { pinIcon } from "./MapPin";
 import { TextArea } from "./TextArea";
 import { TextInput } from "./TextInput";
 
@@ -36,8 +45,39 @@ function checkNumber(text, limit) {
   return undefined;
 }
 
-// "Location" box of the Edit profile page (phase 2, feature 8).
-// The map comes in phase 3; here the user types the numbers or takes them from the browser.
+// Syria in the middle of the map when there is no place yet.
+const SYRIA_CENTER = [34.8, 38.5];
+
+// The point of the form as [latitude, longitude], or null if the boxes are empty or wrong.
+function pointFromForm(form) {
+  if (
+    checkNumber(form.latitude, LIMITS.latitude) ||
+    checkNumber(form.longitude, LIMITS.longitude)
+  )
+    return null;
+  return [Number(form.latitude), Number(form.longitude)];
+}
+
+// Lives INSIDE the map: a click on the map gives the place of the click.
+function ClickToPick({ onPick }) {
+  useMapEvents({
+    click: (event) => onPick(event.latlng.lat, event.latlng.lng),
+  });
+  return null;
+}
+
+// Lives INSIDE the map: moves the map to a point (when the page opens or after "Use my current location").
+// It does NOT move after a click, so the map stays where the user is looking.
+function MoveTo({ focus }) {
+  const map = useMap();
+  useEffect(() => {
+    if (focus) map.setView([focus.latitude, focus.longitude], 16);
+  }, [map, focus]);
+  return null;
+}
+
+// "Location" box of the Edit profile page (phase 2, feature 8; the map was added in phase 3).
+// The user clicks the map, drags the pin, takes the place from the browser, or types the numbers.
 export function LocationEditor({ profileId }) {
   const [saved, setSaved] = useState(null); // the location in Laravel, or null
   const [loaded, setLoaded] = useState(false);
@@ -50,12 +90,18 @@ export function LocationEditor({ profileId }) {
   const [sending, setSending] = useState(false);
   const [askDelete, setAskDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [focus, setFocus] = useState(null); // where the map should move to: { latitude, longitude }
 
   useEffect(() => {
     getLocation(profileId)
       .then((location) => {
         setSaved(location);
         setForm(formFromLocation(location));
+        if (location)
+          setFocus({
+            latitude: location.latitude,
+            longitude: location.longitude,
+          });
         setLoaded(true);
       })
       .catch((error) => setFormError(messageFor(readApiError(error).code)));
@@ -67,6 +113,12 @@ export function LocationEditor({ profileId }) {
     setNotice("");
   }
 
+  // A click on the map (or the end of dragging the pin): put the place in the two boxes.
+  function pickPoint(latitude, longitude) {
+    setField("latitude", latitude.toFixed(7));
+    setField("longitude", longitude.toFixed(7));
+  }
+
   // Ask the browser where we are (it shows "Allow location?" to the user).
   function fillMyLocation() {
     setFormError("");
@@ -76,8 +128,12 @@ export function LocationEditor({ profileId }) {
     }
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        setField("latitude", position.coords.latitude.toFixed(7));
-        setField("longitude", position.coords.longitude.toFixed(7));
+        pickPoint(position.coords.latitude, position.coords.longitude);
+        // Move the map there too, so the user sees the pin.
+        setFocus({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
       },
       () => setFormError(messageFor("locationNotAvailable")),
     );
@@ -154,12 +210,14 @@ export function LocationEditor({ profileId }) {
   const mapAddress = saved
     ? `https://www.google.com/maps?q=${saved.latitude},${saved.longitude}`
     : null;
+  const point = pointFromForm(form); // where the pin stands now (null = no pin)
 
   return (
     <form className="form panel" onSubmit={handleSubmit} noValidate>
       <h2>Location</h2>
       <p className="field-hint">
-        Where people can find you. The map comes in a later version.
+        Where people can find you. Click the map to put your pin, or drag the
+        pin to move it.
       </p>
 
       {formError && <p className="alert alert-error">{formError}</p>}
@@ -173,6 +231,39 @@ export function LocationEditor({ profileId }) {
       >
         Use my current location
       </button>
+
+      {/* The map: always shown (the box keeps its shape even before a place is chosen). */}
+      <div className="map-box map-box-picker">
+        <MapContainer
+          center={SYRIA_CENTER}
+          zoom={7}
+          scrollWheelZoom={false}
+          className="map-view"
+        >
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+          <ClickToPick onPick={pickPoint} />
+          <MoveTo focus={focus} />
+          {point && (
+            <Marker
+              position={point}
+              icon={pinIcon}
+              draggable
+              eventHandlers={{
+                dragend: (event) => {
+                  const place = event.target.getLatLng();
+                  pickPoint(place.lat, place.lng);
+                },
+              }}
+            />
+          )}
+        </MapContainer>
+        {!point && (
+          <div className="map-status">Click the map to choose your place</div>
+        )}
+      </div>
 
       <div className="field-row">
         <TextInput

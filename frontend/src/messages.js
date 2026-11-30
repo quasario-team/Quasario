@@ -29,6 +29,9 @@ const MESSAGES = {
   profileLimitReached: "An account can have at most 5 profiles.",
   lastProfile: "You cannot delete your only profile.",
   galleryFull: "Your gallery is full (30 pictures). Delete one to add another.",
+  cannotSaveOwnProfile:
+    "This is one of your own profiles, so you cannot save it.",
+  noActiveProfile: "Choose an active profile first (My profiles page).",
   networkError: "Cannot reach the server. Check that Laravel is running.",
   unknownError: "Something went wrong. Please try again.",
 };
