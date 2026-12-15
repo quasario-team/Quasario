@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { LoadingScreen } from "../components/LoadingScreen";
+import { LoadingScreen } from "../components/layout/LoadingScreen";
 import { homePathFor } from "./homePath";
 import { useAuth } from "./useAuth";
 

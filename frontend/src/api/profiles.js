@@ -30,12 +30,16 @@ export async function activateProfile(id) {
   return response.data.data;
 }
 
-export async function uploadProfileImages(id, { profileImage, coverImage }) {
+export async function uploadProfileImages(
+  id,
+  { profileImage, coverImage, cardImage },
+) {
   // Files cannot be sent as JSON: we put them in a FormData "envelope".
   // axios sees the FormData and sends it as multipart/form-data by itself.
   const form = new FormData();
   if (profileImage) form.append("profile_image", profileImage);
   if (coverImage) form.append("cover_image", coverImage);
+  if (cardImage) form.append("card_image", cardImage); // phase 26: the big picture of the card
   const response = await api.post(`/me/profiles/${id}/images`, form);
   return response.data.data;
 }
@@ -88,7 +92,8 @@ export async function saveLocation(
   if (placeImage) form.append("place_image", placeImage);
   if (removePlaceImage) form.append("remove_place_image", "1");
   const response = await api.post(`/me/profiles/${id}/location`, form);
-  return response.data.data;
+  // Phase 26: Laravel also says which city the place is in: { id, name }.
+  return { ...response.data.data, city: response.data.city };
 }
 
 export async function deleteLocation(id) {

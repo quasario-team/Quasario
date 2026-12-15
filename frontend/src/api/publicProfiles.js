@@ -36,3 +36,22 @@ export async function getMapProfiles(box, filters) {
   // { data: [pins], meta: { limit: 200, more: true/false } }
   return { pins: response.data.data, more: response.data.meta.more };
 }
+
+// Phase 26: 10 nearest providers after the first `offset` ones (0, 10, 20...).
+// Returns { cards, more } (more = there are farther people after these).
+export async function getNearestPage(place, options = {}, offset = 0) {
+  const chosen = Object.fromEntries(
+    Object.entries(options).filter(
+      ([, value]) => value !== "" && value != null && value !== false,
+    ),
+  );
+  const response = await api.get("/nearest/profiles", {
+    params: {
+      ...place,
+      ...chosen,
+      verified: chosen.verified ? 1 : undefined,
+      offset: offset || undefined,
+    },
+  });
+  return { cards: response.data.data, more: Boolean(response.data.meta.more) };
+}

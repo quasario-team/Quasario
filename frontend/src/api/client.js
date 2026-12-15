@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { translateNames } from '../i18n/names'
 
 // ---------- 1. Where the login token is kept ----------
 // The token is saved in the browser (localStorage), so the user stays
@@ -38,7 +39,15 @@ export function onSessionEnded(handler) {
 // After each answer: if the token is no longer valid (password changed,
 // signed out on another device) or the account is banned, sign out here too.
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // English: the names of cities, job fields and job titles are shown in English
+    // (the admin pages keep the saved Arabic names, because the admin edits them).
+    const isJson = !['blob', 'arraybuffer'].includes(response.config.responseType)
+    if (isJson && !response.config.url?.startsWith('/admin')) {
+      response.data = translateNames(response.data)
+    }
+    return response
+  },
   (error) => {
     const code = error.response?.data?.code
     const hadToken = Boolean(tokenStorage.get())
