@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Profile extends Model
@@ -62,5 +63,59 @@ class Profile extends Model
     public function location(): HasOne
     {
         return $this->hasOne(ProfileLocation::class);
+    }
+
+    // Phase 3, feature 11: the profiles this profile saved (its favourites).
+    public function savedProfiles(): HasMany
+    {
+        return $this->hasMany(SavedProfile::class, 'profile_id');
+    }
+
+    // Phase 4, feature 26: the sections on this profile page ("Our team", "Contacts").
+    public function sections(): HasMany
+    {
+        return $this->hasMany(Section::class);
+    }
+
+    // Phase 4: the sections of OTHER profiles that this profile is a member of.
+    public function sectionMemberships(): HasMany
+    {
+        return $this->hasMany(SectionMember::class, 'member_profile_id');
+    }
+
+    // Phase 5: the requests this profile SENT ("please endorse my work").
+    public function sentEndorsementRequests(): HasMany
+    {
+        return $this->hasMany(EndorsementRequest::class, 'requester_profile_id');
+    }
+
+    // Phase 5: the requests other profiles sent TO this profile.
+    public function receivedEndorsementRequests(): HasMany
+    {
+        return $this->hasMany(EndorsementRequest::class, 'endorser_profile_id');
+    }
+
+    // Phase 5: the endorsements shown on this profile page
+    // (profile -> its sent requests -> the endorsement of each accepted one).
+    public function endorsements(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Endorsement::class,
+            EndorsementRequest::class,
+            'requester_profile_id',   // endorsement_requests.requester_profile_id = profiles.id
+            'endorsement_request_id', // endorsements.endorsement_request_id = endorsement_requests.id
+        );
+    }
+
+    // Phase 6: the requests this profile sent to get the Trust Mark (old ones stay as history).
+    public function verificationRequests(): HasMany
+    {
+        return $this->hasMany(VerificationRequest::class);
+    }
+
+    // Phase 7: the events of this profile (only a verified profile can make them).
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class);
     }
 }
