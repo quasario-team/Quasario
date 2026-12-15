@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import * as authApi from "../api/auth";
 import { onSessionEnded, tokenStorage } from "../api/client";
+import { disablePush } from "../lib/push";
 import { AuthContext } from "./AuthContext";
 
 const SIGNED_OUT = { status: "guest", user: null, activeProfile: null };
@@ -55,6 +56,8 @@ export function AuthProvider({ children }) {
   // Narrative U21 (2a): if the server cannot be reached, show an error and stay
   // signed in. So we only forget the token after Laravel said "done".
   const signOut = useCallback(async () => {
+    // Firebase: this browser stops getting the push notifications of the account.
+    await disablePush();
     await authApi.logout();
     tokenStorage.clear();
     setSession(SIGNED_OUT);
