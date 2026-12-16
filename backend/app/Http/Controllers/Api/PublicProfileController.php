@@ -23,22 +23,37 @@ class PublicProfileController extends Controller
 
     // GET /api/v1/profiles : search the service providers. No login needed.
     // ?q=      words in the name, the bio or the job title
-    // ?city_id= ?job_category_id= ?job_title_id=   filters (all optional)
+    // ?city_id= ?area_id= ?job_category_id= ?job_title_id=   filters (all optional)
     // ?page=   page number (12 cards per page)
+    // ?per_page=6   phase 23: 6 cards per page instead of 12
+    // ?seed=123     phase 26: a random order; the same seed gives the same order on every page
     public function index(SearchProfilesRequest $request): AnonymousResourceCollection
     {
         $query = $this->visibleProfiles()
-            ->with(['jobTitle.jobCategory', 'city'])
+            ->with(['jobTitle.jobCategory', 'city', 'area'])
             // Phase 5: the average stars and how many endorsements, for the card and the order.
             ->withAvg('endorsements', 'rating')   // -> endorsements_avg_rating
             ->withCount('endorsements');          // -> endorsements_count
         $this->applyFilters($query, $request->validated());
 
+        $seed = $request->validated('seed');
+        if ($seed) {
+            // A shuffle that stays the same for the same seed, so the next pages never
+            // repeat or miss a card: (id x id x a + id x b) mod a prime, a and b made from the seed.
+            // Plain arithmetic, so it works the same on MariaDB, MySQL 8 and SQLite.
+            $a = ((int) $seed % 99991) + 7;
+            $b = (intdiv((int) $seed, 7) % 99989) + 13;
+            $query->orderByRaw('(profiles.id * profiles.id * ? + profiles.id * ?) % 1000003', [$a, $b])
+                ->orderByDesc('id');
+        } else {
+            $query
+                ->orderByDesc('is_verified')             // verified providers first
+                ->orderByDesc('endorsements_avg_rating') // then the best stars (no stars = last)
+                ->orderByDesc('id');                     // then the newest
+        }
+
         $profiles = $query
-            ->orderByDesc('is_verified')             // verified providers first
-            ->orderByDesc('endorsements_avg_rating') // then the best stars (no stars = last)
-            ->orderByDesc('id')                      // then the newest
-            ->paginate(self::PER_PAGE)
+            ->paginate($request->validated('per_page') ?? self::PER_PAGE)
             ->withQueryString();         // the next-page link keeps the filters
 
         return ProfileCardResource::collection($profiles);
@@ -52,7 +67,7 @@ class PublicProfileController extends Controller
         $filters = $request->validated();
 
         $query = $this->visibleProfiles()
-            ->with(['jobTitle.jobCategory', 'city', 'location'])
+            ->with(['jobTitle.jobCategory', 'city', 'area', 'location'])
             // Only profiles with a location INSIDE the box on the screen.
             ->whereHas('location', function (Builder $location) use ($filters) {
                 $location->whereBetween('latitude', [$filters['south'], $filters['north']])
@@ -82,6 +97,7 @@ class PublicProfileController extends Controller
             ->with([
                 'jobTitle.jobCategory',
                 'city',
+                'area',
                 'socialLinks',
                 'galleryImages' => fn($query) => $query->orderByDesc('id'),
                 'location',
@@ -123,6 +139,9 @@ class PublicProfileController extends Controller
     {
         if (! empty($filters['city_id'])) {
             $query->where('city_id', $filters['city_id']);
+        }
+        if (! empty($filters['area_id'])) {
+            $query->where('area_id', $filters['area_id']);
         }
         if (! empty($filters['job_title_id'])) {
             $query->where('job_title_id', $filters['job_title_id']);

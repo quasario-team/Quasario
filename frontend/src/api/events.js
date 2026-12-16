@@ -37,8 +37,8 @@ export async function getMapEvents(box, filters) {
 
 export async function getEvent(id) {
   const response = await api.get(`/events/${id}`);
-  // the card fields + { description, latitude, longitude,
-  //   posts: [{ id, image, images, text, created_at }], created_at, updated_at }
+  // the card fields + { description, latitude, longitude, page_id, created_at, updated_at }
+  // (the content of the event = its page, made with the page builder)
   return response.data.data;
 }
 
@@ -50,7 +50,7 @@ export async function getMyEvents() {
   return response.data.data;
 }
 
-// One of my events with all its posts (for the edit page).
+// One of my events (for the edit page).
 export async function getMyEvent(id) {
   const response = await api.get(`/me/events/${id}`);
   return response.data.data;
@@ -58,37 +58,26 @@ export async function getMyEvent(id) {
 
 // FormData = a "parcel" that can carry files, not only text.
 // fields = { name, description, start_date, end_date, latitude, longitude }
-// post = { files, text }: a new post with 1 to 10 pictures (no files when editing = no new post).
 // cardFile = the picture of the event card (optional).
-function eventParcel(fields, post, cardFile) {
+function eventParcel(fields, cardFile) {
   const parcel = new FormData();
   for (const [name, value] of Object.entries(fields)) {
     parcel.append(name, value);
   }
-  const [first, ...others] = post.files;
-  if (first) parcel.append("post_image", first);
-  for (const file of others) parcel.append("post_images[]", file);
-  if (post.text) parcel.append("post_text", post.text);
   if (cardFile) parcel.append("card_image", cardFile);
   return parcel;
 }
 
 // A new event (it waits for an admin). Returns the saved event.
-export async function createEvent(fields, post, cardFile) {
-  const response = await api.post(
-    "/me/events",
-    eventParcel(fields, post, cardFile),
-  );
+export async function createEvent(fields, cardFile) {
+  const response = await api.post("/me/events", eventParcel(fields, cardFile));
   return response.data.data;
 }
 
-// Change my event (+ maybe a new post). It waits for an admin again.
+// Change my event. It waits for an admin again.
 // POST, not PATCH: PHP reads uploaded files only from a POST request.
-export async function updateEvent(id, fields, post, cardFile) {
-  const response = await api.post(
-    `/me/events/${id}`,
-    eventParcel(fields, post, cardFile),
-  );
+export async function updateEvent(id, fields, cardFile) {
+  const response = await api.post(`/me/events/${id}`, eventParcel(fields, cardFile));
   return response.data.data;
 }
 
@@ -102,7 +91,3 @@ export async function deleteEvent(id) {
   await api.delete(`/me/events/${id}`);
 }
 
-// One post of my event (the last post cannot be deleted: lastPost).
-export async function deletePost(postId) {
-  await api.delete(`/me/posts/${postId}`);
-}

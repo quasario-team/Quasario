@@ -32,7 +32,7 @@ beforeEach(function () {
 });
 
 // Helpers for these tests (the names must differ from the helpers of other test files).
-// An event of the owner profile, made directly in the database (with one post).
+// An event of the owner profile, made directly in the database (with its page).
 function eventsTestMake($test, string $name, EventStatus $status, array $changes = []): Event
 {
     $event = new Event(array_merge([
@@ -47,7 +47,7 @@ function eventsTestMake($test, string $name, EventStatus $status, array $changes
     $event->city_id = $changes['city_id'] ?? $test->profile->city_id;
     $event->status = $status;
     $event->save();
-    $event->posts()->create(['image_path' => "events/{$event->id}/a.png", 'text' => 'Hello']);
+    \App\Support\EventPage::ensure($event);
 
     return $event;
 }
@@ -103,7 +103,7 @@ test('one event: accepted only; pending or banned owner = 404', function () {
     $this->getJson("/api/v1/events/{$accepted->id}")
         ->assertOk()
         ->assertJsonPath('data.description', 'About Book fair')
-        ->assertJsonCount(1, 'data.posts');
+        ->assertJsonPath('data.page_id', $accepted->page->id);
     $this->getJson("/api/v1/events/{$pending->id}")->assertStatus(404);
 
     // The owner account is banned: its events disappear.
@@ -135,12 +135,16 @@ test('the admin sees the waiting events, oldest first, and can search by name', 
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.name', 'Food fair');
 
-    // One event (any status) with its posts.
+    // One event (any status) and its page, even while it waits.
     eventsTestAs($this, $this->adminToken)
         ->getJson("/api/v1/admin/events/{$first->id}")
         ->assertOk()
         ->assertJsonPath('data.status', 'pending')
-        ->assertJsonCount(1, 'data.posts');
+        ->assertJsonPath('data.page_id', $first->page->id);
+    eventsTestAs($this, $this->adminToken)
+        ->getJson("/api/v1/admin/events/{$first->id}/page")
+        ->assertOk()
+        ->assertJsonPath('data.id', $first->page->id);
 });
 
 test('accept makes the event public and notifies the owner', function () {

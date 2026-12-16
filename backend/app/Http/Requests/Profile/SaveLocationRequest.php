@@ -15,7 +15,7 @@ class SaveLocationRequest extends ApiFormRequest
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'directions' => ['nullable', 'string', 'max:1000'],
             // A picture of the door or the street (optional).
-            'place_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'place_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
             // Send 1 to remove the old picture without choosing a new one.
             'remove_place_image' => ['sometimes', 'boolean'],
         ];

@@ -176,12 +176,13 @@ export function AppSidebar() {
       )}
       {location.pathname !== "/assistant" && (
         <NavLink
-          className="side-assistant"
+          className="side-assistant side-assistant-orb"
           to="/assistant"
           aria-label={t("Assistant")}
           title={t("Assistant")}
         >
-          <AssistantIcon />
+          <AssistantIcon className="orb-icon" />
+          <span className="orb-spark" aria-hidden="true" />
         </NavLink>
       )}
 

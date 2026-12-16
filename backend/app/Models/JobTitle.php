@@ -10,7 +10,7 @@ class JobTitle extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['job_category_id', 'name'];
+    protected $fillable = ['job_category_id', 'name', 'name_en'];
 
     public function jobCategory(): BelongsTo
     {

@@ -20,7 +20,7 @@ class ProfileController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $profiles = $request->user()->profiles()
-            ->with(['jobTitle.jobCategory', 'city'])
+            ->with(['jobTitle.jobCategory', 'city', 'area'])
             ->orderByDesc('is_active')
             ->orderBy('id')
             ->get();
@@ -35,7 +35,7 @@ class ProfileController extends Controller
         $data = $request->safe()->except('job_category_id');
 
         $profile = $profiles->create($request->user(), $data, active: false);
-        $profile->load(['jobTitle.jobCategory', 'city']);
+        $profile->load(['jobTitle.jobCategory', 'city', 'area']);
 
         return (new ProfileResource($profile))->response()->setStatusCode(201);
     }
@@ -46,9 +46,15 @@ class ProfileController extends Controller
     {
         $model = $request->user()->profiles()->findOrFail($profile);
 
-        $model->update($request->safe()->except('job_category_id'));
+        $data = $request->safe()->except('job_category_id');
+        // A new city without a new area: the old area belongs to the old city, so it goes.
+        if (array_key_exists('city_id', $data) && (int) $data['city_id'] !== $model->city_id && ! array_key_exists('area_id', $data)) {
+            $data['area_id'] = null;
+        }
 
-        return new ProfileResource($model->load(['jobTitle.jobCategory', 'city']));
+        $model->update($data);
+
+        return new ProfileResource($model->load(['jobTitle.jobCategory', 'city', 'area']));
     }
 
     // DELETE /api/v1/me/profiles/{profile} : the rules (last profile, new active one) are in ProfileService.
@@ -68,7 +74,7 @@ class ProfileController extends Controller
 
         $profiles->activate($request->user(), $model);
 
-        return new ProfileResource($model->load(['jobTitle.jobCategory', 'city']));
+        return new ProfileResource($model->load(['jobTitle.jobCategory', 'city', 'area']));
     }
 
     // POST /api/v1/me/profiles/{profile}/images : upload the profile picture and/or the cover picture.
@@ -78,7 +84,7 @@ class ProfileController extends Controller
         $model = $request->user()->profiles()->findOrFail($profile);
         $oldFiles = [];
 
-        foreach (['profile_image', 'cover_image'] as $field) {
+        foreach (['profile_image', 'cover_image', 'card_image'] as $field) {
             if ($request->hasFile($field)) {
                 $oldFiles[] = $model->{$field};
                 // store() gives the file a random name, so two uploads never clash.
@@ -91,6 +97,6 @@ class ProfileController extends Controller
         // Delete the old pictures only after the new ones are saved.
         Storage::disk('public')->delete(array_filter($oldFiles));
 
-        return new ProfileResource($model->load(['jobTitle.jobCategory', 'city']));
+        return new ProfileResource($model->load(['jobTitle.jobCategory', 'city', 'area']));
     }
 }

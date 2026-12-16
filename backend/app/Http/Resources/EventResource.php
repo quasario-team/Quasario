@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 
-// The FULL event: the card + the description, the place and all the posts.
+// The FULL event: the card + the description, the place and its page (the content).
 // Public events and the admin review use it too.
 class EventResource extends EventCardResource
 {
@@ -15,12 +15,7 @@ class EventResource extends EventCardResource
             'description' => $this->description,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
-            'posts' => $this->posts->map(fn($post) => [
-                'id' => $post->id,
-                'image' => '/storage/' . $post->image_path,
-                'text' => $post->text,
-                'created_at' => $post->created_at,
-            ])->values(),
+            'page_id' => $this->page?->id,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

@@ -1,29 +1,20 @@
-import { FiMapPin } from "react-icons/fi";
-import { createElement, useEffect, useState } from "react";
-import {
-  FaCalendarDays,
-  FaCircleCheck,
-  FaUser,
-} from "react-icons/fa6";
-import { NavLink, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { FaShieldHalved } from "react-icons/fa6";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   acceptEvent,
   deleteAdminEvent,
   getAdminEvent,
+  getAdminEventPage,
   rejectEvent,
 } from "../../api/adminEvents";
 import { readApiError } from "../../api/client";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
+import { EventView } from "../../components/events/EventView";
 import { LoadingScreen } from "../../components/layout/LoadingScreen";
-import { LocationMap } from "../../components/profile/LocationMap";
-import { eventDates } from "../../lib/eventDays";
 import { messageFor } from "../../lib/messages";
+import { ProfilePageView } from "../profile/ProfilePageView";
 import { t } from "../../i18n/i18n";
-
-// A photo tag (built with createElement, like the TextInput box).
-function Photo({ url, alt }) {
-  return createElement("img", { src: url, alt });
-}
 
 // The state of the event as a small colored label (the same colors as the other requests).
 const STATES = {
@@ -32,8 +23,8 @@ const STATES = {
   rejected: { word: t("Rejected"), className: "status-chip status-rejected" },
 };
 
-// One event, as the ADMIN sees it (phase 7, feature 39): everything the owner wrote,
-// and the buttons Accept / Reject (only while it waits) and Delete (always).
+// One event, as the ADMIN sees it (phase 7, feature 39): the same look as the visitor page,
+// then the admin box: Accept / Reject (only while it waits) and Delete (always).
 export function AdminEventPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -62,6 +53,11 @@ export function AdminEventPage() {
       stillHere = false;
     };
   }, [id]);
+
+  function goBack() {
+    if (window.history.length > 1) navigate(-1);
+    else navigate("/admin/events");
+  }
 
   // kind = "accept" or "reject"; send = acceptEvent or rejectEvent.
   async function answer(kind, send, doneText) {
@@ -106,145 +102,74 @@ export function AdminEventPage() {
   if (!page.loaded) return <LoadingScreen />;
 
   const event = page.event;
-  const state = event ? STATES[event.status] : null;
 
-  return (
-    <div className="app-page admin-page">
-      <header className="app-header">
-        <button
-          className="back-button"
-          type="button"
-          onClick={() => navigate(-1)}
-          aria-label={t("Back")}
-        >
-          ←
+  if (!event) {
+    return (
+      <div className="app-page center-page">
+        <h1>{page.error}</h1>
+        <button className="btn btn-primary" type="button" onClick={goBack}>
+          {t("Back")}
         </button>
-        <h1>{t("Check event")}</h1>
-        <span className="back-button" aria-hidden="true" />
-      </header>
+      </div>
+    );
+  }
 
-      {page.error && <p className="alert alert-error">{page.error}</p>}
-      {done && <p className="alert alert-success">{done}</p>}
-      {actionError && <p className="alert alert-error">{actionError}</p>}
+  const state = STATES[event.status];
 
-      {event && (
-        <>
-          <div className="event-hero">
-            {event.image ? (
-              <Photo url={event.image} alt="" />
-            ) : (
-              <FaCalendarDays className="event-card-icon" />
-            )}
-          </div>
+  const tools = (
+    <>
+      {/* The admin box: kept apart from the event itself. */}
+      <section className="admin-event-tools" aria-label={t("Check event")}>
+        <h3 className="admin-event-tools-title">
+          <FaShieldHalved aria-hidden="true" /> {t("Check event")}
+          {state && <span className={state.className}>{state.word}</span>}
+        </h3>
 
-          <div className="public-intro">
-            <p>
-              <span className={state.className}>{state.word}</span>
-            </p>
-            <h2 className="event-title" dir="auto">
-              {event.name}
-            </h2>
-            <p className="event-dates">
-              <FaCalendarDays /> {eventDates(event.start_date, event.end_date)}
-            </p>
-            <p className="public-city">
-              <FiMapPin className="public-city-icon" aria-hidden="true" /> {event.city.name}
-            </p>
-            <NavLink className="event-owner" to={`/p/${event.owner.id}`}>
-              <FaUser /> {t("By")} {event.owner.display_name}
-              {event.owner.is_verified && (
-                <FaCircleCheck
-                  className="verified-badge"
-                  title={t("Verified")}
-                />
-              )}
-            </NavLink>
-          </div>
+        {done && <p className="alert alert-success">{done}</p>}
+        {actionError && <p className="alert alert-error">{actionError}</p>}
 
-          <section className="public-section">
-            <h3>{t("About the event")}</h3>
-            <p className="public-text" dir="auto">
-              {event.description}
-            </p>
-          </section>
+        <p className="muted-text admin-event-tools-hint">
+          {t("Check the words and every picture. Accept only what follows the rules.")}
+        </p>
 
-          <section className="public-section">
-            <h3>{t("Place")}</h3>
-            <LocationMap kind="event"
-              latitude={event.latitude}
-              longitude={event.longitude}
-            />
-          </section>
-
-          <section className="public-section">
-            <h3>
-              {t("Posts (")}
-              {event.posts.length})
-            </h3>
-            <div className="event-posts">
-              {event.posts.map((post) => (
-                <article className="event-post" key={post.id}>
-                  <Photo
-                    url={post.image}
-                    alt={post.text ?? t("Event picture")}
-                  />
-                  {post.text && (
-                    <p className="public-text" dir="auto">
-                      {post.text}
-                    </p>
-                  )}
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <p className="muted-text admin-hint">
-            {t(
-              "Check the words and every picture. Accept only what follows the rules.",
-            )}
-          </p>
-
-          {/* Accept / Reject: only while the event waits. */}
-          {event.status === "pending" && (
-            <div className="dialog-actions admin-answer">
-              <button
-                className="btn btn-danger-outline"
-                type="button"
-                onClick={() => setAsk("reject")}
-                disabled={busy !== ""}
-              >
-                {t("Reject")}
-              </button>
-              <button
-                className="btn btn-primary"
-                type="button"
-                onClick={() =>
-                  answer(
-                    "accept",
-                    acceptEvent,
-                    t("Accepted. Everyone can see this event now."),
-                  )
-                }
-                disabled={busy !== ""}
-              >
-                {busy === "accept" ? t("Saving...") : t("Accept")}
-              </button>
-            </div>
-          )}
-
-          {/* Delete: any event, e.g. a published one that breaks the rules. */}
-          <div className="my-event-danger">
+        {/* Accept / Reject: only while the event waits. */}
+        {event.status === "pending" && (
+          <div className="admin-event-tools-row">
             <button
-              className="btn btn-danger-outline btn-block"
+              className="btn btn-danger-outline"
               type="button"
-              onClick={() => setAsk("delete")}
+              onClick={() => setAsk("reject")}
               disabled={busy !== ""}
             >
-              {t("Delete this event")}
+              {t("Reject")}
+            </button>
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={() =>
+                answer(
+                  "accept",
+                  acceptEvent,
+                  t("Accepted. Everyone can see this event now."),
+                )
+              }
+              disabled={busy !== ""}
+            >
+              {busy === "accept" ? t("Saving...") : t("Accept")}
             </button>
           </div>
-        </>
-      )}
+        )}
+
+        {/* Delete: any event, e.g. a published one that breaks the rules. */}
+        <button
+          className="btn btn-danger-outline btn-block"
+          type="button"
+          onClick={() => setAsk("delete")}
+          disabled={busy !== ""}
+        >
+          {t("Delete this event")}
+        </button>
+      </section>
 
       {ask === "reject" && (
         <ConfirmDialog
@@ -270,7 +195,7 @@ export function AdminEventPage() {
         <ConfirmDialog
           title={t("Delete this event?")}
           text={t(
-            "The event and all its posts will be gone for good. The owner gets a notification.",
+            "The event and its page will be gone for good. The owner gets a notification.",
           )}
           confirmLabel={t("Delete")}
           busyLabel={t("Deleting...")}
@@ -279,6 +204,26 @@ export function AdminEventPage() {
           onConfirm={handleDelete}
         />
       )}
+    </>
+  );
+
+  // An event designed with the page builder: the admin sees that page, like visitors do.
+  if (event.page_id) {
+    return (
+      <ProfilePageView pageKey={String(event.id)} loadPage={getAdminEventPage} adminView>
+        <div className="admin-event-tools-wrap">{tools}</div>
+      </ProfilePageView>
+    );
+  }
+
+  return (
+    <div className="app-page">
+      <EventView
+        event={event}
+        onBack={goBack}
+        badge={state && <span className={state.className}>{state.word}</span>}
+      />
+      {tools}
     </div>
   );
 }

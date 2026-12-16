@@ -5,14 +5,12 @@ namespace App\Models;
 use App\Enums\EventStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // An event or an offer of a verified profile (phase 7).
 class Event extends Model
 {
-    // The longest name, and the longest text of a post.
+    // The longest name.
     public const NAME_MAX = 150;
-    public const TEXT_MAX = 1000;
 
     // status and city_id are NOT fillable: only the controller sets them.
     protected $fillable = ['name', 'description', 'start_date', 'end_date', 'latitude', 'longitude'];
@@ -40,9 +38,9 @@ class Event extends Model
         return $this->belongsTo(City::class);
     }
 
-    // The pictures of the event, the oldest first (the first one is the cover).
-    public function posts(): HasMany
+    // The page that holds the design of the event (made with the page builder).
+    public function page(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
-        return $this->hasMany(EventPost::class)->orderBy('id');
+        return $this->hasOne(ProfilePage::class);
     }
 }

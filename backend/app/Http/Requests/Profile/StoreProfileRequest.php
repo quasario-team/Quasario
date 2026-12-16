@@ -20,6 +20,8 @@ class StoreProfileRequest extends ApiFormRequest
                 Rule::exists('job_titles', 'id')->where('job_category_id', $this->input('job_category_id')),
             ],
             'city_id' => ['required', 'integer', 'exists:cities,id'],
+            // Optional: an area (neighbourhood) of the chosen city.
+            'area_id' => ['nullable', 'integer', Rule::exists('areas', 'id')->where('city_id', $this->input('city_id'))],
             'bio' => ['nullable', 'string', 'max:2000'],
             'study' => ['nullable', 'string', 'max:2000'],
             'experience' => ['nullable', 'string', 'max:2000'],

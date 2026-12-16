@@ -32,5 +32,8 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="AI_EMBED_URL" value=""/>
+        <env name="FIREBASE_ENABLED" value="false"/>
+        <env name="AI_EMBED_MODEL" value=""/>
     </php>
 </phpunit>

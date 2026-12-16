@@ -12,9 +12,15 @@ export async function getAdminEvents(status, name) {
   return response.data.data;
 }
 
-// One event of any state, with all its posts.
+// One event of any state (its content = its page: getAdminEventPage).
 export async function getAdminEvent(id) {
   const response = await api.get(`/admin/events/${id}`);
+  return response.data.data;
+}
+
+// The designed page of an event (any status), as visitors will see it.
+export async function getAdminEventPage(id) {
+  const response = await api.get(`/admin/events/${id}/page`);
   return response.data.data;
 }
 

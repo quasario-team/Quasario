@@ -32,7 +32,7 @@ const DELETE_TEXTS = {
     "The profile is deleted with its events. If it is the only profile of the account, the whole account is deleted.",
   ),
   event: t(
-    "The event and all its posts are deleted. The owner gets a notification.",
+    "The event and its page are deleted. The owner gets a notification.",
   ),
   post: t(
     "The post is deleted. If it is the last post of the event, the whole event is deleted.",

@@ -7,24 +7,16 @@ import {
   FaCheck,
   FaChevronLeft,
   FaChevronRight,
-  FaFacebook,
-  FaGithub,
-  FaGlobe,
-  FaInstagram,
-  FaLinkedin,
   FaLocationDot,
   FaShieldHalved,
-  FaTelegram,
-  FaWhatsapp,
   FaXmark,
-  FaXTwitter,
-  FaYoutube,
 } from "react-icons/fa6";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
 import { useImageViewer } from "../../components/ui/useImageViewer";
 import { ImageViewer } from "../../components/ui/ImageViewer";
 import { readApiError } from "../../api/client";
 import { getPublicProfile } from "../../api/publicProfiles";
+import { GlassSocialLinks } from "../../components/profile/GlassSocialLinks";
 import { LocationMap } from "../../components/profile/LocationMap";
 import { MessageButton } from "../../components/profile/MessageButton";
 import { PublicEndorsements } from "../../components/profile/PublicEndorsements";
@@ -35,19 +27,6 @@ import { ReportButton } from "../../components/profile/ReportButton";
 import { SaveButton } from "../../components/ui/SaveButton";
 import { messageFor } from "../../lib/messages";
 import { t } from "../../i18n/i18n";
-
-// The icon and the name of each platform (the same 9 as the backend).
-const PLATFORMS = {
-  whatsapp: { name: "WhatsApp", Icon: FaWhatsapp },
-  facebook: { name: "Facebook", Icon: FaFacebook },
-  linkedin: { name: "LinkedIn", Icon: FaLinkedin },
-  youtube: { name: "YouTube", Icon: FaYoutube },
-  x: { name: "X", Icon: FaXTwitter },
-  instagram: { name: "Instagram", Icon: FaInstagram },
-  telegram: { name: "Telegram", Icon: FaTelegram },
-  github: { name: "GitHub", Icon: FaGithub },
-  website: { name: t("Website"), Icon: FaGlobe },
-};
 
 // A photo tag (built with createElement, like the TextInput box).
 function Photo({ url, alt }) {
@@ -433,30 +412,16 @@ export function PublicProfilePage() {
       {profile.social_links.length > 0 && (
       <section className="public-section">
         <h3>{t("Get to know me more")}</h3>
-        <div className="social-grid">
-          {profile.social_links.map((link) => {
-            const { name, Icon } =
-              PLATFORMS[link.platform] ?? PLATFORMS.website;
-            return (
-              <a
-                key={link.platform}
-                className={`social-icon social-${link.platform}`}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={name}
-                title={name}
-              >
-                <Icon />
-              </a>
-            );
-          })}
-        </div>
+        <GlassSocialLinks links={profile.social_links} />
       </section>
       )}
 
       {/* Phase 4: "Our team" / "Contacts" sections with their member cards. */}
       <PublicSections key={profile.id} sections={profile.sections} />
+
+      {profile.gallery.length > 0 && (
+      <WorkGallery gallery={profile.gallery} />
+      )}
 
       {/* Phase 5: the stars and the endorsements written by clients. */}
       <PublicEndorsements
@@ -464,10 +429,6 @@ export function PublicProfilePage() {
         profileId={profile.id}
         endorsements={profile.endorsements}
       />
-
-      {profile.gallery.length > 0 && (
-      <WorkGallery gallery={profile.gallery} />
-      )}
 
       {location && (
       <section className="public-section" id="profile-location">

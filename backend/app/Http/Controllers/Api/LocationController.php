@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\SaveLocationRequest;
 use App\Http\Resources\LocationResource;
+use App\Support\NearestCity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -50,8 +51,20 @@ class LocationController extends Controller
             Storage::disk('public')->delete($oldImage);
         }
 
+        // Phase 26: the place on the map decides the city of the profile (no clash like
+        // "city Homs, street in Aleppo"). The answer carries the city so the form can follow.
+        $city = NearestCity::find((float) $location->latitude, (float) $location->longitude);
+        if ($city && $model->city_id !== $city->id) {
+            $model->city_id = $city->id;
+            $model->save();
+        }
+        $city ??= $model->city;
+
         // Always 200. (Laravel would send 201 by itself for a NEW row; one simple code is easier for React.)
-        return (new LocationResource($location))->response()->setStatusCode(200);
+        return (new LocationResource($location))
+            ->additional(['city' => ['id' => $city->id, 'name' => $city->name]])
+            ->response()
+            ->setStatusCode(200);
     }
 
     // DELETE /api/v1/me/profiles/{profile}/location : remove the location and its picture.

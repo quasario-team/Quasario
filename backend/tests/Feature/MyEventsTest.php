@@ -3,7 +3,7 @@
 use App\Enums\EventStatus;
 use App\Models\City;
 use App\Models\Event;
-use App\Models\EventPost;
+use App\Models\ProfilePage;
 use App\Models\JobTitle;
 use App\Models\User;
 use App\Services\ProfileService;
@@ -67,8 +67,6 @@ function eventTestForm(array $changes = []): array
         'end_date' => now()->addDays(5)->toDateString(),
         'latitude' => 33.5138,
         'longitude' => 36.2765,
-        'post_image' => eventTestPng(),
-        'post_text' => 'Come early!',
     ], $changes);
 
     return array_filter($form, fn($value) => $value !== null);
@@ -80,7 +78,7 @@ function eventTestCreate($test, array $changes = [])
         ->post($test->url, eventTestForm($changes), ['Accept' => 'application/json']);
 }
 
-test('a verified profile creates an event: it waits for an admin, with its first post', function () {
+test('a verified profile creates an event: it waits for an admin, with its own empty page', function () {
     eventTestCreate($this, ['name' => '  Winter sale  '])
         ->assertCreated()
         ->assertJsonPath('data.name', 'Winter sale') // the spaces are cut
@@ -88,28 +86,26 @@ test('a verified profile creates an event: it waits for an admin, with its first
         ->assertJsonPath('data.city.id', $this->profile->city_id) // copied from the profile
         ->assertJsonPath('data.owner.id', $this->profile->id)
         ->assertJsonPath('data.latitude', 33.5138)
-        ->assertJsonCount(1, 'data.posts')
-        ->assertJsonPath('data.posts.0.text', 'Come early!');
+        ->assertJsonPath('data.page_id', ProfilePage::sole()->id)
+        ->assertJsonMissingPath('data.posts');
 
-    $post = EventPost::sole();
-    Storage::disk('public')->assertExists($post->image_path);
-    expect($post->image_path)->toStartWith('events/');
+    expect(ProfilePage::sole()->title)->toBe('Winter sale');
 
-    // It is in my list.
+    // It is in my list (no card picture yet).
     eventTestAs($this, $this->token)
         ->getJson($this->url)
         ->assertOk()
         ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.image', '/storage/' . $post->image_path);
+        ->assertJsonPath('data.0.image', null);
 });
 
-test('the form is checked: required fields, dates and the picture', function () {
+test('the form is checked: required fields and dates', function () {
     // Nothing sent.
     eventTestAs($this, $this->token)
         ->postJson($this->url, [])
         ->assertStatus(422)
         ->assertJsonPath('errors.name.0', 'requiredField')
-        ->assertJsonPath('errors.post_image.0', 'requiredField');
+        ->assertJsonPath('errors.latitude.0', 'requiredField');
 
     // A new event cannot start in the past.
     eventTestCreate($this, ['start_date' => now()->subDay()->toDateString()])
@@ -123,11 +119,6 @@ test('the form is checked: required fields, dates and the picture', function () 
     ])
         ->assertStatus(422)
         ->assertJsonPath('errors.end_date.0', 'invalidField');
-
-    // A text file is not a picture.
-    eventTestCreate($this, ['post_image' => UploadedFile::fake()->createWithContent('a.txt', 'hello')])
-        ->assertStatus(422)
-        ->assertJsonPath('errors.post_image.0', 'invalidField');
 
     expect(Event::count())->toBe(0);
 });
@@ -146,72 +137,41 @@ test('a profile that is not verified cannot manage events', function () {
     expect(Event::count())->toBe(0);
 });
 
-test('editing my event sends it back to the admin and can add a post', function () {
+test('editing my event sends it back to the admin and renames its page', function () {
     $id = eventTestCreate($this)->json('data.id');
     Event::whereKey($id)->update(['status' => EventStatus::Accepted]); // as if an admin accepted it
 
     eventTestAs($this, $this->token)
-        ->post("{$this->url}/{$id}", eventTestForm([
-            'name' => 'Big winter sale',
-            'post_image' => eventTestPng('second.png'),
-            'post_text' => 'Day two',
-        ]), ['Accept' => 'application/json'])
+        ->post("{$this->url}/{$id}", eventTestForm(['name' => 'Big winter sale']), ['Accept' => 'application/json'])
         ->assertOk()
         ->assertJsonPath('data.name', 'Big winter sale')
-        ->assertJsonPath('data.status', 'pending') // back to the admin
-        ->assertJsonCount(2, 'data.posts');
+        ->assertJsonPath('data.status', 'pending'); // back to the admin
 
-    // An edit without a new post is fine too.
-    eventTestAs($this, $this->token)
-        ->post("{$this->url}/{$id}", eventTestForm(['post_image' => null, 'post_text' => null]), ['Accept' => 'application/json'])
-        ->assertOk()
-        ->assertJsonCount(2, 'data.posts');
-
-    // A text without a picture is refused.
-    eventTestAs($this, $this->token)
-        ->post("{$this->url}/{$id}", eventTestForm(['post_image' => null, 'post_text' => 'Only words']), ['Accept' => 'application/json'])
-        ->assertStatus(422)
-        ->assertJsonPath('errors.post_image.0', 'requiredField');
+    expect(ProfilePage::sole()->title)->toBe('Big winter sale');
 });
 
-test('a post can be deleted, but not the last one', function () {
-    $id = eventTestCreate($this)->json('data.id');
-    $first = EventPost::sole();
-
-    // Only one post: it cannot go.
-    eventTestAs($this, $this->token)
-        ->deleteJson("/api/v1/me/posts/{$first->id}")
-        ->assertStatus(409)
-        ->assertJsonPath('code', 'lastPost');
-
-    // Add a second post, then the first one can go (with its file).
-    eventTestAs($this, $this->token)
-        ->post("{$this->url}/{$id}", eventTestForm(['post_image' => eventTestPng('b.png')]), ['Accept' => 'application/json'])
-        ->assertOk();
-    eventTestAs($this, $this->token)
-        ->deleteJson("/api/v1/me/posts/{$first->id}")
-        ->assertNoContent();
-
-    expect(EventPost::count())->toBe(1);
-    Storage::disk('public')->assertMissing($first->image_path);
+test('the posts address is gone', function () {
+    eventTestAs($this, $this->token)->deleteJson('/api/v1/me/posts/1')->assertNotFound();
 });
 
-test('deleting my event removes it, its posts and their pictures', function () {
-    $id = eventTestCreate($this)->json('data.id');
-    $path = EventPost::sole()->image_path;
+test('deleting my event removes it, its page and their pictures', function () {
+    $id = eventTestCreate($this, ['card_image' => eventTestPng('card.png')])->json('data.id');
+    $page = ProfilePage::sole();
+    Storage::disk('public')->put("pages/{$page->id}/a.png", 'x');
+    $card = Event::sole()->card_image;
 
     eventTestAs($this, $this->token)
         ->deleteJson("{$this->url}/{$id}")
         ->assertNoContent();
 
-    expect(Event::count())->toBe(0);
-    expect(EventPost::count())->toBe(0);
-    Storage::disk('public')->assertMissing($path);
+    expect(Event::count())->toBe(0)
+        ->and(ProfilePage::count())->toBe(0);
+    Storage::disk('public')->assertMissing($card);
+    Storage::disk('public')->assertMissing("pages/{$page->id}/a.png");
 });
 
 test('the event of someone else is not found', function () {
     $id = eventTestCreate($this)->json('data.id');
-    $postId = EventPost::sole()->id;
 
     $other = User::factory()->create();
     $otherToken = $other->createToken('this-device')->plainTextToken;
@@ -222,7 +182,7 @@ test('the event of someone else is not found', function () {
         ->post("{$this->url}/{$id}", eventTestForm(), ['Accept' => 'application/json'])
         ->assertStatus(404);
     eventTestAs($this, $otherToken)->deleteJson("{$this->url}/{$id}")->assertStatus(404);
-    eventTestAs($this, $otherToken)->deleteJson("/api/v1/me/posts/{$postId}")->assertStatus(404);
+    eventTestAs($this, $otherToken)->postJson("{$this->url}/{$id}/page")->assertStatus(404);
 
     expect(Event::count())->toBe(1);
 });
@@ -236,4 +196,17 @@ test('a visitor and an admin cannot use it', function () {
         ->getJson($this->url)
         ->assertStatus(403)
         ->assertJsonPath('code', 'adminNotAllowed');
+});
+
+test('the event page is the same page every time', function () {
+    $id = eventTestCreate($this)->assertCreated()->json('data.id');
+    $pageId = eventTestAs($this, $this->token)->postJson("{$this->url}/{$id}/page")->assertOk()->json('data.page_id');
+
+    expect(ProfilePage::find($pageId)->event_id)->toBe($id)
+        ->and(ProfilePage::count())->toBe(1);
+    eventTestAs($this, $this->token)->postJson("{$this->url}/{$id}/page")->assertJsonPath('data.page_id', $pageId);
+    eventTestAs($this, $this->token)->getJson("/api/v1/me/pages/{$pageId}")->assertOk()->assertJsonPath('data.event.id', $id);
+    // Waiting for the admin: visitors cannot open it yet.
+    app('auth')->forgetGuards();
+    $this->getJson("/api/v1/pages/{$pageId}")->assertNotFound();
 });

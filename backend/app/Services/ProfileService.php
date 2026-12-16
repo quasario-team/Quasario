@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\DomainError;
+use App\Models\Conversation;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -35,9 +36,12 @@ class ProfileService
     // Deletes one profile of the account.
     // - The last profile cannot be deleted (an account always has 1..5 profiles).
     // - If the active profile is deleted, the oldest remaining profile becomes active.
-    // - Its files (photo, cover, gallery) are deleted from the disk at the end.
+    // - Its files (photo, cover, gallery, chat files) are deleted from the disk at the end.
     public function delete(User $user, Profile $profile): void
     {
+        // Phase 11: the conversations go with the profile (FK cascade); remember them for their files.
+        $conversations = Conversation::idsOfProfiles([$profile->id]);
+
         DB::transaction(function () use ($user, $profile) {
             // Same lock as create(): two deletes at the same time cannot remove the last two profiles.
             User::whereKey($user->id)->lockForUpdate()->first();
@@ -58,6 +62,8 @@ class ProfileService
 
         // After the database work succeeded: remove the folder storage/app/public/profiles/{id}.
         Storage::disk('public')->deleteDirectory("profiles/{$profile->id}");
+        // Phase 11: and the files sent in its conversations (storage/app/private/chat/{id}).
+        Conversation::deleteFiles($conversations);
     }
 
     // Makes one profile the active one (the "switch profile" button).

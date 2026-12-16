@@ -4,6 +4,7 @@ use App\Exceptions\DomainError;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureNotAdmin;
 use App\Http\Middleware\EnsureNotBanned;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -28,6 +29,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdmin::class,
             'notAdmin' => EnsureNotAdmin::class,
         ]);
+
+        // Phase 15: safety headers on every API answer, and at most 120 requests a minute
+        // per user (or per address for a visitor). The limit "api" is in AppServiceProvider.
+        $middleware->api(append: [SecurityHeaders::class]);
+        $middleware->throttleApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Every response under /api is JSON, never an HTML error page.
