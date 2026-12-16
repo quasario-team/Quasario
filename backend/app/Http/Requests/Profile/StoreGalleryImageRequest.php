@@ -10,7 +10,7 @@ class StoreGalleryImageRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
             'description' => ['nullable', 'string', 'max:500'],
         ];
     }

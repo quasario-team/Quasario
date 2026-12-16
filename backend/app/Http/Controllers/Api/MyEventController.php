@@ -9,8 +9,8 @@ use App\Http\Requests\Event\SaveEventRequest;
 use App\Http\Resources\EventCardResource;
 use App\Http\Resources\EventResource;
 use App\Models\Event;
-use App\Models\EventPost;
 use App\Models\Profile;
+use App\Support\EventPage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -19,11 +19,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 // Phase 7, feature 37: MY ACTIVE PROFILE (it must be VERIFIED) makes and manages its events.
+// The form keeps the name, the description, the dates and the place on the map;
+// the content (texts, pictures, videos ...) is the PAGE of the event, made with the page builder.
 // Every new or changed event waits for an admin (pending) before visitors can see it.
 class MyEventController extends Controller
 {
-    // The city, the owner and the posts, loaded in a few queries.
-    private const WITH = ['city', 'profile', 'posts'];
+    // The city, the owner and the page, loaded in a few queries.
+    private const WITH = ['city', 'profile', 'page'];
 
     // The fields of the form that are saved in the events row.
     private const FIELDS = ['name', 'description', 'start_date', 'end_date', 'latitude', 'longitude'];
@@ -38,7 +40,7 @@ class MyEventController extends Controller
         );
     }
 
-    // GET /api/v1/me/events/{event} : one of my events, with all its posts (for the edit page).
+    // GET /api/v1/me/events/{event} : one of my events (for the edit page).
     public function show(Request $request, int $event): EventResource
     {
         $profile = $this->verifiedProfile($request);
@@ -47,7 +49,7 @@ class MyEventController extends Controller
     }
 
     // POST /api/v1/me/events  (multipart: name, description, start_date, end_date,
-    // latitude, longitude, post_image, post_text)
+    // latitude, longitude, card_image) : the event and its empty page.
     public function store(SaveEventRequest $request): JsonResponse
     {
         $profile = $this->verifiedProfile($request);
@@ -59,8 +61,8 @@ class MyEventController extends Controller
             $event->status = EventStatus::Pending;
             $event->save();
 
-            // The first post: an event always has at least one picture.
-            $this->addPost($request, $event);
+            $this->saveCardImage($request, $event);
+            EventPage::ensure($event);
 
             return $event;
         });
@@ -68,8 +70,8 @@ class MyEventController extends Controller
         return (new EventResource($event->load(self::WITH)))->response()->setStatusCode(201);
     }
 
-    // POST /api/v1/me/events/{event}  (multipart: the same fields + an optional new post)
-    // Any change sends the event back to the admin (pending).
+    // POST /api/v1/me/events/{event}  (multipart: the same fields)
+    // Any change sends the event back to the admin (pending). The page title follows the name.
     public function update(SaveEventRequest $request, int $event): EventResource
     {
         $profile = $this->verifiedProfile($request);
@@ -80,59 +82,52 @@ class MyEventController extends Controller
             $row->status = EventStatus::Pending;
             $row->save();
 
-            if ($request->hasFile('post_image')) {
-                $this->addPost($request, $row);
-            }
+            $this->saveCardImage($request, $row);
+
+            $page = EventPage::ensure($row);
+            $page->title = mb_substr($row->name, 0, 100);
+            $page->save();
         });
 
         return new EventResource($row->load(self::WITH));
     }
 
-    // DELETE /api/v1/me/events/{event} : the event, its posts and their pictures.
+    // POST /api/v1/me/events/{event}/page : the page of the event (made now if it has none yet).
+    public function page(Request $request, int $event): JsonResponse
+    {
+        $profile = $this->verifiedProfile($request);
+        $row = $profile->events()->findOrFail($event);
+
+        return response()->json(['data' => ['page_id' => EventPage::ensure($row)->id]]);
+    }
+
+    // DELETE /api/v1/me/events/{event} : the event, its page and their pictures.
     public function destroy(Request $request, int $event): Response
     {
         $profile = $this->verifiedProfile($request);
         $row = $profile->events()->findOrFail($event);
 
-        $row->delete(); // the posts go with it (cascade)
-        Storage::disk('public')->deleteDirectory("events/{$row->id}");
+        $folders = EventPage::folders($row);
+        $row->delete(); // the page goes with it (cascade)
+        foreach ($folders as $folder) {
+            Storage::disk('public')->deleteDirectory($folder);
+        }
 
         return response()->noContent();
     }
 
-    // DELETE /api/v1/me/posts/{post} : one post of MY event. The last post cannot go.
-    public function destroyPost(Request $request, int $post): Response
+    // A new card picture replaces the old one (the old file is deleted).
+    private function saveCardImage(SaveEventRequest $request, Event $event): void
     {
-        $profile = $this->verifiedProfile($request);
-
-        $path = DB::transaction(function () use ($profile, $post) {
-            // Only a post of one of MY events; someone else's post = 404.
-            $row = EventPost::whereHas('event', fn($event) => $event->where('profile_id', $profile->id))
-                ->findOrFail($post);
-
-            // Lock the event: two deletes at the same time cannot remove the last two posts.
-            Event::whereKey($row->event_id)->lockForUpdate()->first();
-            if (EventPost::where('event_id', $row->event_id)->count() <= 1) {
-                throw new DomainError('lastPost', 409, 'An event keeps at least one post.');
-            }
-
-            $row->delete();
-
-            return $row->image_path;
-        });
-
-        Storage::disk('public')->delete($path);
-
-        return response()->noContent();
-    }
-
-    // Saves the picture in storage/app/public/events/{event id}/ and makes the post.
-    private function addPost(SaveEventRequest $request, Event $event): void
-    {
-        $event->posts()->create([
-            'image_path' => $request->file('post_image')->store("events/{$event->id}", 'public'),
-            'text' => $request->validated('post_text'),
-        ]);
+        if (! $request->hasFile('card_image')) {
+            return;
+        }
+        $old = $event->card_image;
+        $event->card_image = $request->file('card_image')->store("events/{$event->id}", 'public');
+        $event->save();
+        if ($old) {
+            Storage::disk('public')->delete($old);
+        }
     }
 
     // The profile I am using now. Only a VERIFIED profile can manage events.

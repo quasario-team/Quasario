@@ -1303,4 +1303,10 @@ export const AR = {
   "Turn on": "تفعيل",
   "Turning on...": "جارٍ التفعيل...",
   "Not now": "ليس الآن",
+  "Show password": "إظهار كلمة المرور",
+  "Hide password": "إخفاء كلمة المرور",
+  "The event and its page are deleted. The owner gets a notification.": "حُذفت الفعالية وصفحتها. يصل إشعار إلى صاحبها.",
+  "The event and its page will be gone for good.": "ستُحذف الفعالية وصفحتها نهائياً.",
+  "The event and its page will be gone for good. The owner gets a notification.": "ستُحذف الفعالية وصفحتها نهائياً. يصل إشعار إلى صاحبها.",
+  "Without it, the card shows the picture of the event page.": "بدونها تعرض البطاقة صورة صفحة الفعالية.",
 };

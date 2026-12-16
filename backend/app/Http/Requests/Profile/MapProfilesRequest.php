@@ -21,6 +21,8 @@ class MapProfilesRequest extends ApiFormRequest
 
             'q' => ['nullable', 'string', 'max:100'],
             'city_id' => ['nullable', 'integer', 'exists:cities,id'],
+            // An area of the city (the home search shows it after a city is chosen).
+            'area_id' => ['nullable', 'integer', 'exists:areas,id'],
             'job_category_id' => ['nullable', 'integer', 'exists:job_categories,id'],
             'job_title_id' => ['nullable', 'integer', 'exists:job_titles,id'],
         ];

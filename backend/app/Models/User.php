@@ -55,6 +55,12 @@ class User extends Authenticatable
         return $this->hasOne(Profile::class)->where('is_active', true);
     }
 
+    // Firebase: the browsers of this account that get push notifications.
+    public function deviceTokens(): HasMany
+    {
+        return $this->hasMany(DeviceToken::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role?->name === Role::ADMIN;

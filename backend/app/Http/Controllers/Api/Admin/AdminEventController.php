@@ -10,7 +10,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Event\SearchEventsRequest;
 use App\Http\Resources\EventCardResource;
 use App\Http\Resources\EventResource;
+use App\Http\Resources\PageResource;
 use App\Models\Event;
+use App\Support\EventPage;
 use App\Services\NotificationService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -21,7 +23,7 @@ use Illuminate\Support\Facades\Storage;
 // and can delete a published one. Every answer sends a notification to the owner profile.
 class AdminEventController extends Controller
 {
-    private const WITH = ['city', 'profile', 'posts'];
+    private const WITH = ['city', 'profile', 'page'];
 
     public function __construct(private NotificationService $notifications) {}
 
@@ -42,10 +44,20 @@ class AdminEventController extends Controller
         );
     }
 
-    // GET /api/v1/admin/events/{event} : any event, any status, with all its posts.
+    // GET /api/v1/admin/events/{event} : any event, any status.
     public function show(int $event): EventResource
     {
         return new EventResource(Event::with(self::WITH)->findOrFail($event));
+    }
+
+    // GET /api/v1/admin/events/{event}/page : the designed page of the event (any status),
+    // exactly as visitors will see it (hidden sections left out).
+    public function page(int $event): PageResource
+    {
+        $model = EventPage::ensure(Event::findOrFail($event))->loadContent();
+        $model->setRelation('blocks', $model->blocks->reject(fn($block) => (bool) ($block->look['hidden'] ?? false))->values());
+
+        return new PageResource($model);
     }
 
     // POST /api/v1/admin/events/{event}/accept : visitors can see it now.
@@ -63,17 +75,22 @@ class AdminEventController extends Controller
     // DELETE /api/v1/admin/events/{event} : remove any event (e.g. a published one that breaks the rules).
     public function destroy(int $event): Response
     {
-        DB::transaction(function () use ($event) {
+        $folders = DB::transaction(function () use ($event) {
             $row = Event::with('profile')->lockForUpdate()->findOrFail($event);
 
             // The notification keeps the NAME: the event itself will be gone.
             $this->notifications->send($row->profile, NotificationType::EventDeleted, [
                 'event_name' => $row->name,
             ]);
-            $row->delete(); // the posts go with it (cascade)
+            $folders = EventPage::folders($row);
+            $row->delete(); // its page goes with it (cascade)
+
+            return $folders;
         });
 
-        Storage::disk('public')->deleteDirectory("events/{$event}");
+        foreach ($folders as $folder) {
+            Storage::disk('public')->deleteDirectory($folder);
+        }
 
         return response()->noContent();
     }

@@ -159,3 +159,18 @@ test('deleting a profile deletes its location', function () {
 
     expect(ProfileLocation::count())->toBe(0);
 });
+
+test('the place on the map decides the city of the profile', function () {
+    $homs = City::firstOrCreate(['name' => 'حمص']);
+    $aleppo = City::firstOrCreate(['name' => 'حلب']);
+    $this->profile->forceFill(['city_id' => $homs->id])->save();
+
+    // A street in Aleppo, while the profile says Homs.
+    $this->withToken($this->token)
+        ->postJson($this->url, ['latitude' => 36.2, 'longitude' => 37.15])
+        ->assertOk()
+        ->assertJsonPath('city.id', $aleppo->id)
+        ->assertJsonPath('city.name', 'حلب');
+
+    expect($this->profile->fresh()->city_id)->toBe($aleppo->id);
+});

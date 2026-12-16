@@ -23,7 +23,17 @@ class ProfileCardResource extends JsonResource
                 ],
             ],
             'city' => ['id' => $this->city->id, 'name' => $this->city->name],
+            // The area inside the city, or null when the owner did not choose one.
+            'area' => $this->area_id ? ['id' => $this->area->id, 'name' => $this->area->name] : null,
             'profile_image' => $this->profile_image ? '/storage/' . $this->profile_image : null,
+            // Phase 17: the picture to show: its own, or the default picture of its job field.
+            'display_image' => $this->profile_image
+                ? '/storage/' . $this->profile_image
+                : $this->jobTitle->jobCategory->defaultImageUrl(),
+            // Phase 23: the cover shows (faded) on the card when the mouse is over it.
+            'cover_image' => $this->cover_image ? '/storage/' . $this->cover_image : null,
+            // Phase 26: the big picture of the card, picked by the owner (null = a colour).
+            'card_image' => $this->card_image ? '/storage/' . $this->card_image : null,
             'is_verified' => $this->is_verified,
             // Phase 5: only where the list asked for them (the search). Other lists do not have them.
             // The average of the stars (1 decimal), or null when there is no endorsement yet.

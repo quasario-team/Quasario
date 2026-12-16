@@ -19,8 +19,11 @@ import { messageFor } from "../../lib/messages";
 const STEP = 8;
 
 // Phase 27: one page of a profile, as a visitor sees it (/pages/:pageId).
-export function ProfilePageView() {
-  const { pageId } = useParams();
+// The admin event page uses it too: pageKey + loadPage give another source, children = the admin box at the end,
+// adminView = no visit counted, no owner button.
+export function ProfilePageView({ pageKey, loadPage, children = null, adminView = false }) {
+  const params = useParams();
+  const pageId = pageKey ?? params.pageId;
   const navigate = useNavigate();
   const [result, setResult] = useState({ id: null, page: null, error: "" });
   const [shown, setShown] = useState(STEP);
@@ -31,17 +34,17 @@ export function ProfilePageView() {
   const [views, setViews] = useState(null); // only the owner sees the number of visits
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || adminView) return;
     getMyProfiles()
       .then((list) => setOwnerOf(list.map((item) => item.id)))
       .catch(() => setOwnerOf(null));
-  }, [user]);
+  }, [user, adminView]);
   // A picture opens big, only where the page does not give it a job of its own (cards that open, flip, ...).
   const { onClick: openPicture, viewer } = useImageViewer(".pp-cover img, .pb-photo img, .pb-service-photo img, .gp-pic img");
 
   useEffect(() => {
     let current = true;
-    getPage(pageId)
+    (loadPage ?? getPage)(pageId)
       .then((page) => current && setResult({ id: pageId, page, error: "" }))
       .catch(
         (error) =>
@@ -51,7 +54,7 @@ export function ProfilePageView() {
     return () => {
       current = false;
     };
-  }, [pageId]);
+  }, [pageId, loadPage]);
 
   const page = result.id === pageId ? result.page : null;
   const total = page ? page.blocks.length : 0;
@@ -59,12 +62,12 @@ export function ProfilePageView() {
 
   // One visit per page and per browser session (Laravel does not count the owner).
   useEffect(() => {
-    if (!page) return;
+    if (!page || adminView) return;
     const key = `page-view-${page.id}`;
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, "1");
     recordPageView(page.id).catch(() => sessionStorage.removeItem(key));
-  }, [page]);
+  }, [page, adminView]);
 
   useEffect(() => {
     if (!isOwner) return;
@@ -130,6 +133,7 @@ export function ProfilePageView() {
     return (
       <div className="app-page center-page page-ps">
         <p className="alert alert-error">{result.error}</p>
+        {children}
         <NavLink className="btn btn-outline" to="/">
           {t("Home")}
         </NavLink>
@@ -206,6 +210,7 @@ export function ProfilePageView() {
       {visible.length < total && <div ref={endRef} className="pb-more" aria-hidden="true" />}
 
       {visible.length >= total && <FileBox folders={page.folders} />}
+      {visible.length >= total && children}
       {visible.length >= total && (
         <SiteFooter page={page}>
           {views !== null && (

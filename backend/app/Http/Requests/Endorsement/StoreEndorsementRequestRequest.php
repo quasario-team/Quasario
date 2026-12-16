@@ -18,8 +18,8 @@ class StoreEndorsementRequestRequest extends ApiFormRequest
             'message' => ['required', 'string', 'max:' . EndorsementRequest::MESSAGE_MAX],
             // No pictures = requiredField; more than 20 = invalidField.
             'images' => ['required', 'array', 'max:' . EndorsementRequest::MAX_IMAGES],
-            // Each picture: the same rule as the gallery (2 MB).
-            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            // Each picture: the same rule as the gallery (20 MB).
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
         ];
     }
 

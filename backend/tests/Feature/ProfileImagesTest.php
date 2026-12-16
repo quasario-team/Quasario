@@ -105,3 +105,14 @@ test('uploading to a profile of another account returns notFound', function () {
 
     expect($notMine->fresh()->profile_image)->toBeNull();
 });
+
+test('upload the card picture (phase 26)', function () {
+    $response = $this->withToken($this->token)
+        ->post("/api/v1/me/profiles/{$this->profile->id}/images", ['card_image' => tinyPng('card.png')], ['Accept' => 'application/json'])
+        ->assertOk();
+
+    $path = $this->profile->fresh()->card_image;
+    expect($path)->toStartWith("profiles/{$this->profile->id}/");
+    Storage::disk('public')->assertExists($path);
+    $response->assertJsonPath('data.card_image', '/storage/' . $path);
+});

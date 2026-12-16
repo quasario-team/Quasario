@@ -689,67 +689,12 @@ a {
   padding-bottom: 6px;
   border-bottom: 1px solid var(--dark-line); /* the line under each title in Figma */
 }
-.social-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--dark-line);
-  border-radius: 14px;
-  background: var(--dark-row);
-}
-.social-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 48px;
-  border-radius: 12px;
-  font-size: 28px;
-  text-decoration: none;
-  transition: background-color 0.15s;
-}
-.social-icon:hover {
-  background: var(--surface-hover);
-}
-.social-whatsapp {
-  color: #25d366;
-}
-.social-facebook {
-  color: #1877f2;
-}
-.social-linkedin {
-  color: #0a66c2;
-}
-.social-youtube {
-  color: #ff0000;
-}
-.social-x {
-  color: #ffffff;
-}
-.social-instagram {
-  color: #e1306c;
-}
-.social-telegram {
-  color: #26a5e4;
-}
-.social-github {
-  color: #ffffff;
-}
-.social-website {
-  color: var(--yellow);
-}
-
 /* ---------- 19. Empty sections and loading skeleton ---------- */
 /* An empty section keeps its title and shows a calm grey note, so the page always has the same shape. */
 .public-empty {
   font-size: 14px;
   color: var(--muted-light);
   font-style: italic;
-}
-.social-grid .public-empty {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 10px 0;
 }
 .empty-box {
   display: flex;
@@ -814,15 +759,7 @@ a {
 .app-page-wide {
   max-width: 960px;
 } /* the home page uses more of a computer screen */
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.header-actions .btn {
-  height: 38px;
-  padding: 0 14px;
-}
+
 .home-hello {
   margin-bottom: 12px;
   color: var(--muted-light);
@@ -1406,13 +1343,7 @@ a.gallery-item {
 /* ---------- 30. Endorsements on the public page + stars on the cards ---------- */
 /* "4.5 ★★★★★ 2 endorsements" on top of the list. */
 /* The stars line of one endorsement: stars on the left, the date on the right. */
-.endorsement-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
+
 /* A long comment shows 3 lines on the card; the window shows all of it. */
 /* The window of one endorsement: wider, dark, and it scrolls when it is long. */
 .dialog-wide {
@@ -1698,49 +1629,7 @@ a.event-card:hover {
   margin-top: 4px;
 }
 /* One saved post on the edit page: small picture, the words, the bin. */
-.my-post {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  border-radius: var(--radius);
-  background: var(--dark-row);
-}
-.my-post img {
-  flex: none;
-  width: 64px;
-  height: 64px;
-  object-fit: cover;
-  border-radius: 8px;
-  display: block;
-  background: var(--dark-line);
-}
-.my-post-text {
-  flex: 1;
-  min-width: 0;
-  font-size: 14px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.my-post-delete {
-  flex: none;
-  width: 38px;
-  height: 38px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--danger);
-  font-size: 16px;
-  cursor: pointer;
-}
-.my-post-delete:hover:not(:disabled) {
-  background: var(--surface-hover);
-}
-.my-post-delete:disabled {
-  color: var(--muted-light);
-  cursor: not-allowed;
-}
+
 .my-event-danger {
   margin: 24px 0;
 }
@@ -2283,17 +2172,8 @@ a.chat-row:hover {
   .app-header:has(.header-actions) {
     flex-wrap: wrap;
   }
-  .header-actions {
-    gap: 4px;
+
   }
-  .header-actions .icon-link {
-    width: 36px;
-    height: 36px;
-    font-size: 18px;
-  }
-  .header-actions .btn {
-    padding: 0 12px;
-  }}
 @media (max-width: 350px) {
   /* Very small phones: two buttons side by side do not fit, so they go under each other. */
   .dialog-actions {
@@ -3089,46 +2969,8 @@ a.chat-row:hover {
 .search-bar .field:has(.select:disabled):hover {
   background: transparent;
 }
-.search-go {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--bar-go);
-  color: #ffffff;
-  font: inherit;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 0.15s,
-    transform 0.15s;
-}
-.search-go svg {
-  width: 20px;
-  height: 20px;
-}
-.search-go:hover {
-  background: var(--bar-go-hover);
-}
-.search-go:active {
-  transform: scale(0.96);
-}
-.search-go:focus-visible {
-  outline: 3px solid var(--brand-blue);
-  outline-offset: 3px;
-}
+
 /* On a wide screen the button shows only the magnifier (the word stays for screen readers). */
-.search-go-text {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
 /* Tablet and phone: the parts go one under the other in a rounded card. */
 @media (max-width: 900px) {
@@ -3154,29 +2996,14 @@ a.chat-row:hover {
   :root[data-theme="light"] .search-bar .field:not(:focus-within) {
     background: #f6f7fe;
   }
-  .search-go {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    height: 52px;
-    border-radius: 999px;
+  
   }
-  .search-go-text {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-  }}
 @media (max-width: 560px) {
   .search-bar {
     grid-template-columns: 1fr;
   }}
 @media (prefers-reduced-motion: reduce) {
-  .search-bar .field,
-  .search-go {
+  .search-bar .field {
     transition: none;
   }}
 
@@ -3290,20 +3117,7 @@ a.result-card:focus-visible .result-cover {
 
 /* ---------- 53. The planet behind the home page and the events page (phase 26) ---------- */
 /* The canvas fills the screen behind the page and fades in when Three.js is ready. */
-.planet-background {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.8s ease-out;
-}
-.planet-background.is-ready {
-  opacity: 1;
-}
+
 /* The night sky is dark in both modes: the page over it takes the dark colours. */
 .has-planet-background {
   color-scheme: dark;
@@ -3373,9 +3187,7 @@ a.result-card:focus-visible .result-cover {
     grid-template-columns: 2fr 1fr auto;
   }}
 /* The planet stays loaded between pages; a page that does not want it hides it (Home with a job field). */
-body:has(.app-page:not(.has-planet-background)) .planet-background {
-  opacity: 0;
-}
+
 /* Endless list: the invisible line that loads the next cards, and the last note. */
 .list-more {
   margin-top: 12px;
@@ -3387,10 +3199,6 @@ body:has(.app-page:not(.has-planet-background)) .planet-background {
   margin: 24px 0 8px;
   text-align: center;
 }
-@media (prefers-reduced-motion: reduce) {
-  .planet-background {
-    transition: none;
-  }}
 
 /* ---------- 54. Teardrop map pins with a picture (phase 26) ---------- */
 /* Black = a profile, pink-to-violet = an event. */
@@ -3760,43 +3568,14 @@ a.pin-card:hover .pin-media img {
 .event-post-images a:hover img {
   transform: scale(1.04);
 }
-.my-post-photo {
-  position: relative;
-  flex: none;
-  display: block;
-}
-.my-post-count {
-  position: absolute;
-  inset-block-end: 4px;
-  inset-inline-end: 4px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.72);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-}
+
 @media (prefers-reduced-motion: reduce) {
   .event-post-images a:hover img {
     transform: none;
   }}
 
 /* ---------- 61. Assistant: the liquid glass cube + the saved conversation (phase 26) ---------- */
-.cube-background {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  pointer-events: none;
-  background: radial-gradient(80% 70% at 50% 45%, #3a3a3a 0%, #262626 55%, #171717 100%);
-  transition: opacity 0.8s ease-out;
-}
-.cube-background.is-ready {
-  opacity: 1;
-}
+
 /* The boxes of the chat are a little darker, so the text stays clear over the glass. */
 .has-cube-background .panel,
 .has-cube-background .result-card {
@@ -3893,9 +3672,7 @@ a.pin-card:hover .pin-media img {
   overflow-y: auto;
 }
 @media (prefers-reduced-motion: reduce) {
-  .cube-background {
-    transition: none;
-  }
+  
   .near-more-dot {
     animation: none;
   }}
@@ -4917,11 +4694,7 @@ i,
   border-radius: 16px;
   background: var(--dark-row);
 }
-.page-ps-edit .my-post {
-  border: 1px solid var(--dark-line);
-  border-radius: 12px;
-  background: var(--surface-hover);
-}
+
 .page-ps-edit input[type="date"],
 .page-ps-edit input[type="time"] {
   color-scheme: dark;
@@ -6675,32 +6448,6 @@ a.pb-file:hover {
   gap: 24px 20px;
   padding-block-start: 8px;
 }
-.ff {
-  --ff-back: #3f3f46;
-  --ff-front: #52525b;
-  --ff-paper: #f5f5f5;
-  --ff-pill: #f5f5f5;
-  --ff-pill-ink: #18181b;
-  --ff-ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --ff-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-}
-:root[data-theme="light"] .ff {
-  --ff-back: #b9b9c0;
-  --ff-front: #d2d2d8;
-  --ff-paper: #ffffff;
-  --ff-pill: #1f1f23;
-  --ff-pill-ink: #f5f5f5;
-}
-@keyframes ff-in {
-  from {
-    opacity: 0;
-    transform: translateY(44px) scale(0.6);
-  }
-}
 
 /* ---------- 89. Picture grid (phase 27) ---------- */
 .gp {
@@ -7312,26 +7059,9 @@ body:has(.landing-stage) {
   block-size: 200svh;
   margin-block-end: 0;
 }
-.landing-stage {
-  position: sticky;
-  top: 0;
-  inline-size: 100%;
-  block-size: 100svh;
-  overflow: hidden;
-  isolation: isolate;
-  background: #eceae6;
-  transform: scale(calc(1 - var(--dive) * 0.06));
-  transform-origin: 50% 0;
-}
+
 /* While the cards rise, the city sinks back a little and darkens (transform/opacity only). */
-.landing-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: #0b1430;
-  opacity: calc(var(--dive) * 0.45);
-}
+
 .landing-city {
   position: absolute;
   inset: 0;
@@ -7352,9 +7082,7 @@ body:has(.landing-stage) {
   .landing-track {
     block-size: 100svh;
   }
-  .landing-stage {
-    transform: none;
-  }}
+  }
 
 /* No gap above the city: the stage starts at the very top of the window and the
    header floats over it as a small dark bar. */
@@ -7651,7 +7379,6 @@ body:has(.landing-stage) {
 :root:not([data-theme="light"]) .preference-choices .chip-on,
 :root:not([data-theme="light"]) .view-option.is-on,
 :root:not([data-theme="light"]) .pe-chip.is-on,
-:root:not([data-theme="light"]) .search-go,
 :root:not([data-theme="light"]) .page-ps-chat .chat-send-button,
 :root:not([data-theme="light"]) .bottom-nav-item.active .bottom-nav-icon {
   background: var(--grad-primary);
@@ -7669,7 +7396,6 @@ body:has(.landing-stage) {
   box-shadow: var(--glow-primary);
 }
 :root:not([data-theme="light"]) .btn-primary:hover:not(:disabled),
-:root:not([data-theme="light"]) .search-go:hover,
 :root:not([data-theme="light"]) .page-ps-chat .chat-send-button:hover:not(:disabled) {
   background: var(--grad-primary-hover);
   box-shadow: 0 12px 30px -10px rgba(148, 70, 230, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.22);
@@ -7726,9 +7452,7 @@ body:has(.landing-stage) {
 }
 
 /* Assistant background and picture styles: navy-black instead of grey. */
-:root:not([data-theme="light"]) .cube-background {
-  background: radial-gradient(80% 70% at 50% 45%, #232848 0%, #12152a 55%, #090b14 100%);
-}
+
 :root:not([data-theme="light"]) .sc {
   --sc-card: var(--bg-2);
   --sc-window: var(--bg-1);
@@ -7825,10 +7549,7 @@ body:has(.landing-stage) {
     grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr auto;
   }}
 /* Tablet and phone: the round button takes the whole last line. */
-@media (max-width: 900px) {
-  .search-bar.search-bar-area .search-go {
-    grid-column: 1 / -1;
-  }}
+
 .lookup-areas {
   display: grid;
   gap: 16px;
@@ -9090,33 +8811,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
   color: var(--muted-light);
   text-align: center;
 }
-.frm-stage {
-  position: relative;
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--dark);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-.frm-stage:active {
-  cursor: grabbing;
-}
-.frm-stage:focus-visible {
-  outline: 3px solid var(--brand-blue);
-  outline-offset: 2px;
-}
-.frm-round {
-  border-radius: 50%;
-}
-.frm-stage img {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  max-width: none;
-  pointer-events: none;
-  will-change: transform;
-}
+
 .frm-ratios {
   display: flex;
   flex-wrap: wrap;
@@ -9141,18 +8836,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
   background: var(--gold);
   color: #0f1a3d;
 }
-.frm-zoom {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  font-size: 14px;
-}
-.frm-zoom input {
-  flex: 1;
-  min-height: 44px;
-  accent-color: var(--brand-blue);
-}
+
 .frm-actions {
   display: flex;
   flex-wrap: wrap;
@@ -9173,40 +8857,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
 }
 
 /* ---------- 119. Move and zoom: the frame shows the real place of the picture (2026-12-06) ---------- */
-.frm-round {
-  box-shadow: 0 0 0 4px var(--dark-row), 0 0 0 6px var(--gold);
-}
-.frm-cover {
-  border-radius: 16px 16px 0 0;
-}
-.frm-ghost-avatar {
-  position: absolute;
-  inset-inline-start: 16px;
-  bottom: -2px;
-  width: 22%;
-  aspect-ratio: 1;
-  border: 3px solid var(--dark-row);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--dark-row) 85%, transparent);
-  pointer-events: none;
-}
-.frm-ghost-text {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: -6px;
-}
-.frm-ghost-text span {
-  height: 10px;
-  border-radius: 6px;
-  background: var(--dark-line);
-}
-.frm-ghost-text span:first-child {
-  width: 70%;
-}
-.frm-ghost-text span:last-child {
-  width: 45%;
-}
+
 .frm-place {
   margin: 0;
   color: var(--muted-light);
@@ -11255,12 +10906,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
     transform: scale(1.12);
   }
 }
-@keyframes pp-hero-title {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
   .pp-hero img {
     animation: none;
@@ -12168,12 +11814,6 @@ body:has(.city-backdrop) .app-page.loading-screen,
   }}
 
 /* 141 — profile: pages and work gallery open in a sheet instead of filling the page */
-@keyframes ls-fade {
-  from { opacity: 0; }
-}
-@keyframes ls-up {
-  from { transform: translateY(40px); opacity: 0; }
-}
 
 /* 142 — profile: pages in a side-scrolling row, work gallery as a mosaic with "Show more" */
 .pp-head {
@@ -12218,11 +11858,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
   font-size: 14px;
   font-weight: 700;
 }
-.wg {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
+
 @media (min-width: 768px) {
   .pp-row {
     margin-inline: 0;
@@ -12231,9 +11867,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
   .pp-row .pp-card {
     flex-basis: 220px;
   }
-  .wg {
-    gap: 12px;
-  }}
+  }
 
 /* 143 — location: picture, words and map as one card */
 
@@ -15652,7 +15286,6 @@ a.result-card:focus-within .result-cover {
   }
 }
 
-
 /* 198 — Dropdown lists of the search bar (City, Area, Job field): a styled panel instead of the browser's blue list.
    Chrome/Edge 135+ (appearance: base-select). Other browsers keep the normal list. */
 @supports (appearance: base-select) {
@@ -16646,6 +16279,809 @@ a.result-card:focus-visible {
   .locate-button,
   .locate-button.is-busy svg {
     transition: none;
+    animation: none;
+  }
+}
+
+/* 215 — Admin event page: the event looks like the visitor page; the admin tools sit in their own box under it. */
+.admin-event-tools {
+  margin-block: 24px 32px;
+  padding: 18px;
+  border: 1px solid rgba(29, 47, 111, 0.16);
+  border-radius: 18px;
+  background: rgba(131, 144, 250, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.admin-event-tools-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.05rem;
+}
+.admin-event-tools-title .status-chip {
+  margin-inline-start: auto;
+}
+.admin-event-tools-hint {
+  margin: 0;
+}
+.admin-event-tools-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.admin-event-tools .btn {
+  min-height: 44px;
+}
+
+:root:not([data-theme="light"]) .admin-event-tools {
+  border-color: var(--line-strong);
+  background: var(--bg-1);
+}
+/* 215 b — The admin box at the end of an event designed with the page builder. */
+.admin-event-tools-wrap {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 32px, 760px);
+  margin-inline: auto;
+}
+
+/* 216 — Password fields: eye button that shows or hides the password (end side, flips in RTL). */
+.password-box {
+  position: relative;
+}
+.password-box .input {
+  padding-inline-end: 48px;
+}
+.password-toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  margin-block: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.15rem;
+  cursor: pointer;
+  transition: color 160ms ease, transform 120ms ease;
+}
+.password-toggle:hover {
+  color: var(--text);
+}
+.password-toggle:active {
+  transform: scale(0.94);
+}
+.password-toggle:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: -4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .password-toggle {
+    transition: none;
+  }
+  .password-toggle:active {
+    transform: none;
+  }
+}
+
+/* 216 — Profile links: glass squares with a moving colour (Uiverse, fuad_5270). Colour of each platform = --sg. */
+.sg-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 24px 20px;
+  margin: 0;
+  padding: 36px 0 8px;
+  list-style: none;
+}
+.sg-item {
+  position: relative;
+}
+.sg-link {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 20%;
+  border: 1px solid color-mix(in srgb, var(--sg) 60%, transparent);
+  color: #fff;
+  font-size: 28px;
+  text-decoration: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  box-shadow:
+    inset 0 0 6px color-mix(in srgb, var(--sg) 40%, transparent),
+    0 0 10px color-mix(in srgb, var(--sg) 50%, transparent),
+    0 6px 16px rgba(0, 0, 0, 0.25);
+  transition: box-shadow 0.35s ease-in-out;
+}
+.sg-link:hover {
+  box-shadow: 3px 2px 45px 0 rgb(0 0 0 / 50%);
+}
+.sg-link:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+}
+.sg-filled {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 20%;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sg) 25%, #000),
+    color-mix(in srgb, var(--sg) 55%, #000),
+    var(--sg),
+    color-mix(in srgb, var(--sg) 30%, #000)
+  );
+  background-size: 400% 400%;
+  animation: sg-gradient 6s ease infinite;
+  box-shadow:
+    inset 0 0 12px color-mix(in srgb, var(--sg) 50%, transparent),
+    0 0 24px color-mix(in srgb, var(--sg) 70%, transparent);
+}
+.sg-link::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  z-index: 1;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0.4) 50%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  transform: rotate(25deg) translateX(-100%);
+  transition: transform 0.8s ease;
+  pointer-events: none;
+}
+.sg-link:hover::before,
+.sg-link:focus-visible::before {
+  transform: rotate(25deg) translateX(100%);
+}
+.sg-link svg {
+  position: relative;
+  z-index: 2;
+}
+.sg-tooltip {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 15px;
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sg) 25%, #000),
+    color-mix(in srgb, var(--sg) 55%, #000),
+    var(--sg),
+    color-mix(in srgb, var(--sg) 30%, #000)
+  );
+  background-size: 400% 400%;
+  animation: sg-gradient 6s ease infinite;
+  border: 1px solid color-mix(in srgb, var(--sg) 60%, transparent);
+  box-shadow:
+    inset 0 0 12px color-mix(in srgb, var(--sg) 50%, transparent),
+    0 0 24px color-mix(in srgb, var(--sg) 70%, transparent);
+  transition: all 0.3s ease;
+}
+.sg-item:hover .sg-tooltip,
+.sg-item:focus-within .sg-tooltip {
+  opacity: 1;
+  visibility: visible;
+  top: -50px;
+}
+@keyframes sg-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-filled,
+  .sg-tooltip {
+    animation: none;
+  }
+  .sg-link::before {
+    transition: none;
+  }
+}
+
+/* 218 — Search bar dropdowns (City, Area, Job field): glass panel + smooth, thin scroll.
+   Frosted glass (blur + soft light edge) in both modes; the list scrolls smoothly, with a rounded thin thumb,
+   and the page behind it does not scroll when the list ends. */
+@supports (appearance: base-select) {
+  .search-bar .select::picker(select) {
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(236, 239, 255, 0.58));
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 22px 50px -14px rgba(15, 26, 61, 0.35);
+    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(29, 47, 111, 0.35) transparent;
+    scroll-padding-block: 6px;
+  }
+  :root:not([data-theme="light"]) .search-bar .select::picker(select) {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: linear-gradient(145deg, rgba(34, 40, 66, 0.72), rgba(16, 19, 31, 0.6));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 26px 64px rgba(0, 0, 0, 0.55);
+    scrollbar-color: rgba(180, 187, 255, 0.4) transparent;
+  }
+  .search-bar .select::picker(select)::-webkit-scrollbar {
+    inline-size: 8px;
+  }
+  .search-bar .select::picker(select)::-webkit-scrollbar-track {
+    background: transparent;
+    margin-block: 10px;
+  }
+  .search-bar .select::picker(select)::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: rgba(29, 47, 111, 0.3) padding-box;
+    transition: background-color 0.2s ease;
+  }
+  .search-bar .select::picker(select)::-webkit-scrollbar-thumb:hover {
+    background: rgba(29, 47, 111, 0.55) padding-box;
+  }
+  :root:not([data-theme="light"]) .search-bar .select::picker(select)::-webkit-scrollbar-thumb {
+    background: rgba(180, 187, 255, 0.35) padding-box;
+  }
+  :root:not([data-theme="light"]) .search-bar .select::picker(select)::-webkit-scrollbar-thumb:hover {
+    background: rgba(180, 187, 255, 0.6) padding-box;
+  }
+  .search-bar .select option {
+    transition:
+      background-color 0.18s ease,
+      transform 0.18s ease;
+  }
+  .search-bar .select option:hover,
+  .search-bar .select option:focus-visible {
+    background: rgba(131, 144, 250, 0.2);
+  }
+  .search-bar .select option:checked {
+    background: linear-gradient(90deg, rgba(131, 144, 250, 0.3), rgba(131, 144, 250, 0.14));
+  }
+  :root:not([data-theme="light"]) .search-bar .select option:hover,
+  :root:not([data-theme="light"]) .search-bar .select option:focus-visible {
+    background: rgba(255, 255, 255, 0.09);
+  }
+  :root:not([data-theme="light"]) .search-bar .select option:checked {
+    background: linear-gradient(90deg, rgba(131, 144, 250, 0.32), rgba(148, 70, 230, 0.2));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-bar .select::picker(select) {
+    scroll-behavior: auto;
+  }
+}
+
+/* 219 — The assistant button (top bar, every page): a small glowing orb in the app colours.
+   Indigo to violet body, a gold ring that turns slowly, the two open rings of the assistant icon turning
+   the other way, and a gold spark that breathes. Only transform and opacity move. */
+.side-assistant.side-assistant-orb {
+  isolation: isolate;
+  overflow: visible;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.34), transparent 52%),
+    linear-gradient(135deg, #1d2f6f 0%, #5458e8 52%, #9446e6 100%) !important;
+  color: #ffffff !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 20px -6px rgba(84, 88, 232, 0.65);
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease;
+}
+.side-assistant.side-assistant-orb:hover {
+  transform: translateY(-1px) scale(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 12px 26px -6px rgba(148, 70, 230, 0.75);
+}
+.side-assistant.side-assistant-orb:active {
+  transform: scale(0.94);
+}
+/* The gold ring: a gradient ring around the orb that turns. */
+.side-assistant-orb::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--gold), rgba(250, 199, 72, 0) 38%, rgba(131, 144, 250, 0.9) 70%, var(--gold));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  opacity: 0.9;
+  animation: orb-turn 9s linear infinite;
+}
+.side-assistant-orb:hover::before {
+  animation-duration: 3.2s;
+}
+.side-assistant-orb .orb-icon {
+  position: relative;
+  z-index: 1;
+  font-size: 22px;
+  filter: drop-shadow(0 1px 2px rgba(15, 26, 61, 0.45));
+  animation: orb-turn-back 16s linear infinite;
+}
+.orb-spark {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 3px;
+  z-index: 2;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px 2px rgba(250, 199, 72, 0.75);
+  animation: orb-breathe 2.8s ease-in-out infinite;
+}
+.side-assistant.side-assistant-orb:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 4px;
+}
+@keyframes orb-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes orb-turn-back {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes orb-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-assistant-orb::before,
+  .side-assistant-orb .orb-icon,
+  .orb-spark {
+    animation: none;
+  }
+  .side-assistant.side-assistant-orb {
+    transition: none;
+  }
+}
+
+/* 220 — Chat pictures, Instagram style: the picture keeps its own shape (between 4:5 tall and 3:2 wide), rounded,
+   with no coloured bubble around it; the time sits on the picture; a click opens it full screen (ImageViewer).
+   A picture chosen to send shows as a preview with a round X above the box. */
+.chat-bubble.is-picture,
+.page-ps-chat .chat-bubble.is-picture {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: 0;
+}
+.chat-picture {
+  inline-size: min(260px, 100%);
+}
+.chat-picture-open {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--bg-1, #10131f);
+  overflow: hidden;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+.chat-picture .chat-picture-open img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  border-radius: 0;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+.chat-picture-open:hover img {
+  transform: scale(1.03);
+}
+.chat-picture-open:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+.chat-picture .chat-picture-wait {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 22px;
+}
+.chat-bubble.is-picture .chat-time {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-end: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+  font-size: 11px;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+.chat-preview {
+  position: relative;
+  inline-size: 96px;
+  margin: 0 0 8px;
+}
+.chat-preview img {
+  display: block;
+  inline-size: 96px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.5);
+}
+.chat-preview-x {
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-end: -8px;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 2px solid var(--bg-0, #090b14);
+  border-radius: 50%;
+  background: #1d2f6f;
+  color: #ffffff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chat-preview-x:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-picture .chat-picture-open img {
+    transition: none;
+  }
+  .chat-picture-open:hover img {
+    transform: none;
+  }
+}
+
+/* 221 — Chat, calmer and tidier. A picture or a page card is not wrapped in a coloured bubble and has its own
+   fixed width (a percent width inside a bubble that fits its content made the bubble as wide as the picture).
+   Words bubbles: softer corners and tail, a little depth for mine; thin smooth scroll; round, roomy message box. */
+:root .chat-bubble.is-picture,
+:root .chat-bubble.is-card,
+:root:not([data-theme="light"]) .chat-bubble.is-picture,
+:root:not([data-theme="light"]) .chat-bubble.is-card,
+:root:not([data-theme="light"]) .page-ps-chat .chat-bubble.is-picture,
+:root:not([data-theme="light"]) .page-ps-chat .chat-bubble.is-card,
+.page-ps-chat .chat-bubble.is-card {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 0;
+}
+.chat-bubble.is-picture {
+  inline-size: min(260px, 78%);
+}
+.chat-bubble.is-card {
+  inline-size: min(280px, 78%);
+}
+.chat-bubble.is-card .chat-page-card {
+  width: 100%;
+}
+.chat-bubble.is-card .chat-time {
+  padding-inline: 4px;
+  opacity: 0.8;
+}
+.chat-bubble.is-picture .chat-picture {
+  inline-size: 100%;
+}
+.page-ps-chat .chat-bubble {
+  border-radius: 20px;
+}
+.page-ps-chat .chat-bubble.is-mine {
+  border-end-end-radius: 6px;
+  box-shadow: 0 8px 20px -10px rgba(84, 88, 232, 0.65);
+}
+.page-ps-chat .chat-bubble.is-theirs {
+  border-end-start-radius: 6px;
+}
+.page-ps-chat .chat-text {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.page-ps-chat .chat-time {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.page-ps-chat .chat-messages {
+  gap: 8px;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(131, 144, 250, 0.4) transparent;
+}
+.page-ps-chat .chat-messages::-webkit-scrollbar {
+  inline-size: 6px;
+}
+.page-ps-chat .chat-messages::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(131, 144, 250, 0.4);
+}
+.page-ps-chat .chat-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+.page-ps-chat .chat-input {
+  border-radius: 24px;
+  padding-inline: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-ps-chat .chat-messages {
+    scroll-behavior: auto;
+  }
+}
+
+/* 222 — Profile section titles: bigger, bolder, and they act as the divider between sections:
+   a full-width hairline under the title with a short gold-to-indigo bar at its start. */
+.public-section {
+  padding-block-start: 30px;
+  gap: 14px;
+}
+.public-section > h3,
+.public-section > .pp-head {
+  position: relative;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--dark-line);
+}
+.public-section > h3 {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.public-section > .pp-head {
+  margin-block-end: 0;
+}
+.public-section > .pp-head h3 {
+  padding: 0;
+  border: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.public-section > h3::after,
+.public-section > .pp-head::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: -1px;
+  inline-size: 64px;
+  block-size: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--gold), #8390fa);
+}
+@media (max-width: 520px) {
+  .public-section > h3,
+  .public-section > .pp-head h3 {
+    font-size: 20px;
+  }
+  .public-section {
+    padding-block-start: 24px;
+  }
+}
+
+/* 223 — Endorsement cards, redesigned: a quote card that reads left to right (start to end) instead of a centred
+   poster. Top: small round picture with the gradient ring, name and date, stars under them. Then the words,
+   the work pictures as a small strip, and "Show more". A big soft gold quote mark sits in the corner.
+   The delete button moves to the top end corner. Hover lifts the card. */
+.ec-wrap {
+  flex: 0 0 min(86%, 320px);
+}
+.ec-card {
+  position: relative;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 0;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--dark-line);
+  border-radius: 22px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--gold) 8%, var(--dark-row)), var(--dark-row) 62%);
+  text-align: start;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.ec-card::after {
+  content: "\201D";
+  position: absolute;
+  inset-block-end: -18px;
+  inset-inline-end: 14px;
+  color: var(--gold);
+  font: 800 110px/1 Georgia, serif;
+  opacity: 0.14;
+  pointer-events: none;
+}
+.ec-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--dark-line));
+  box-shadow: 0 16px 34px -16px rgba(0, 0, 0, 0.55);
+}
+.ec-card:active {
+  transform: scale(0.99);
+}
+.ec-by {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: auto;
+  padding-inline-end: 40px; /* room for the delete button */
+}
+.ec-avatar {
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  font-size: 20px;
+}
+.ec-avatar::before {
+  inset: -3px;
+}
+.ec-who {
+  align-items: flex-start;
+  width: auto;
+  min-width: 0;
+}
+.ec-who strong {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.ec-who small {
+  margin-top: 0;
+  font-size: 12px;
+}
+.ec-stars {
+  order: 2;
+  justify-content: flex-start;
+}
+.ec-comment {
+  order: 3;
+  flex: 1;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  color: var(--text-light);
+  font-size: 14.5px;
+  line-height: 1.65;
+  text-align: start;
+  -webkit-line-clamp: 4;
+}
+.ec-thumbs {
+  order: 4;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.ec-thumb {
+  flex: none;
+  max-inline-size: none;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 12px;
+}
+.ec-showmore {
+  order: 5;
+  align-self: flex-start;
+  margin-block-start: auto;
+  font-weight: 700;
+}
+.ec-delete {
+  inset-block-start: 12px;
+  inset-inline-start: auto;
+  inset-inline-end: 12px;
+  z-index: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-card,
+  .ec-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* 224 — The word "Quasario" on top of the landing: the app's indigo to violet gradient, with colours that flow
+   across it, and a soft entrance (it rises and clears from a blur). Light mode and dark mode use the same colours. */
+.app-page:has(.landing-track) > .app-header h1 {
+  background: linear-gradient(
+    100deg,
+    #3b3fd0 0%,
+    #5458e8 20%,
+    #7a4fe8 40%,
+    #a63fe0 60%,
+    #7a4fe8 80%,
+    #3b3fd0 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 2px 4px rgba(11, 20, 48, 0.45)) drop-shadow(0 0 14px rgba(131, 144, 250, 0.45));
+  animation:
+    quasario-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both,
+    quasario-glide 7s ease-in-out 0.9s infinite;
+}
+@keyframes quasario-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    filter: blur(8px) drop-shadow(0 0 0 transparent);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes quasario-glide {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-page:has(.landing-track) > .app-header h1 {
     animation: none;
   }
 }

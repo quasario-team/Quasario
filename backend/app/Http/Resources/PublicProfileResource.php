@@ -23,7 +23,13 @@ class PublicProfileResource extends JsonResource
                 ],
             ],
             'city' => ['id' => $this->city->id, 'name' => $this->city->name],
+            // The area inside the city, or null when the owner did not choose one.
+            'area' => $this->area_id ? ['id' => $this->area->id, 'name' => $this->area->name] : null,
             'profile_image' => $this->profile_image ? '/storage/' . $this->profile_image : null,
+            // Phase 17: the picture to show: its own, or the default picture of its job field.
+            'display_image' => $this->profile_image
+                ? '/storage/' . $this->profile_image
+                : $this->jobTitle->jobCategory->defaultImageUrl(),
             'cover_image' => $this->cover_image ? '/storage/' . $this->cover_image : null,
             'bio' => $this->bio,
             'study' => $this->study,

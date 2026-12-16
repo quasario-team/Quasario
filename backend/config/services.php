@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Firebase Cloud Messaging (push notifications). The key file stays out of git.
+    'firebase' => [
+        'enabled' => env('FIREBASE_ENABLED', false),
+        'project_id' => env('FIREBASE_PROJECT_ID', ''),
+        'credentials' => env('FIREBASE_CREDENTIALS', 'storage/app/private/firebase-service-account.json'),
+    ],
+
 ];

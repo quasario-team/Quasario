@@ -1,4 +1,5 @@
-import { createElement, useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useMemo, useRef, useState } from "react";
+import { ImageViewer } from "../../components/ui/ImageViewer";
 import {
   FaArrowLeft,
   FaCircleCheck,
@@ -36,8 +37,8 @@ const FILE_MAX = 20 * 1024 * 1024;
 const BODY_MAX = 2000;
 
 // A photo tag (built with createElement, like the TextInput box).
-function Photo({ url, alt }) {
-  return createElement("img", { src: url, alt, loading: "lazy", decoding: "async" });
+function Photo({ url, alt, onLoad }) {
+  return createElement("img", { src: url, alt, loading: "lazy", decoding: "async", onLoad });
 }
 
 // The error code of a chosen file, or "" when the file is fine.
@@ -63,6 +64,8 @@ function addNew(list, incoming) {
 function Attachment({ attachment }) {
   const [address, setAddress] = useState("");
   const [failed, setFailed] = useState(false);
+  const [big, setBig] = useState(false); // the picture shown full screen
+  const [ratio, setRatio] = useState(0); // width / height of the picture, kept between 4:5 and 3:2 (like Instagram)
   const isImage = attachment.type === "image";
 
   // A picture is shown at once, so it is downloaded when the bubble appears.
@@ -129,11 +132,30 @@ function Attachment({ attachment }) {
   return (
     <div className="chat-picture">
       {address ? (
-        <a href={address} target="_blank" rel="noopener noreferrer">
-          <Photo url={address} alt={t("Picture in the message")} />
-        </a>
+        <button
+          type="button"
+          className="chat-picture-open"
+          style={ratio ? { aspectRatio: String(ratio) } : undefined}
+          onClick={() => setBig(true)}
+          aria-label={t("Open picture")}
+        >
+          <Photo
+            url={address}
+            alt={t("Picture in the message")}
+            onLoad={(event) => {
+              const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
+              if (w && h) setRatio(Math.min(1.5, Math.max(0.8, w / h)));
+            }}
+          />
+        </button>
       ) : (
         <div className="skeleton chat-picture-wait" />
+      )}
+      {big && address && (
+        <ImageViewer
+          picture={{ src: address, alt: t("Picture in the message") }}
+          onClose={() => setBig(false)}
+        />
       )}
     </div>
   );
@@ -175,8 +197,12 @@ function PageCard({ shared }) {
 // One message: mine on the right (yellow), the other one on the left (grey).
 function Bubble({ message }) {
   const shared = sharedPage(message.body);
+  // Only a picture (no words): shown like Instagram, with no coloured bubble and the time on the picture.
+  const pictureOnly = message.attachment?.type === "image" && !message.body;
   return (
-    <div className={`chat-bubble ${message.from_me ? "is-mine" : "is-theirs"}`}>
+    <div
+      className={`chat-bubble ${message.from_me ? "is-mine" : "is-theirs"}${pictureOnly ? " is-picture" : ""}${shared && !message.attachment ? " is-card" : ""}`}
+    >
       {message.attachment && <Attachment attachment={message.attachment} />}
       {shared && <PageCard shared={shared} />}
       {message.body && !shared && (
@@ -196,6 +222,12 @@ function SendBox({ onSend }) {
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // A chosen picture shows as a small preview above the box (like Instagram), other files by name.
+  const previewUrl = useMemo(
+    () => (file && file.type.startsWith("image/") ? URL.createObjectURL(file) : ""),
+    [file],
+  );
+  useEffect(() => () => previewUrl && URL.revokeObjectURL(previewUrl), [previewUrl]);
 
   async function pickFile(event) {
     const picked = event.target.files[0];
@@ -248,7 +280,21 @@ function SendBox({ onSend }) {
       {error && (
         <p className="field-error chat-send-error">{messageFor(error)}</p>
       )}
-      {file && (
+      {file && previewUrl && (
+        <div className="chat-preview">
+          <img src={previewUrl} alt={file.name} />
+          <button
+            className="chat-preview-x"
+            type="button"
+            onClick={() => setFile(null)}
+            aria-label={t("Remove the file")}
+            title={t("Remove the file")}
+          >
+            <FaXmark aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {file && !previewUrl && (
         <p className="chat-chosen">
           <FaPaperclip aria-hidden="true" /> <span>{file.name}</span>
           <button

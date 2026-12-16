@@ -16,8 +16,10 @@ class Profile extends Model
         'display_name',
         'job_title_id',
         'city_id',
+        'area_id',
         'profile_image',
         'cover_image',
+        'card_image',
         'bio',
         'study',
         'experience',
@@ -47,6 +49,12 @@ class Profile extends Model
         return $this->belongsTo(City::class);
     }
 
+    // The area inside the city (optional).
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
+    }
+
     // Phase 2, feature 6: contact links (one per platform).
     public function socialLinks(): HasMany
     {
@@ -69,6 +77,13 @@ class Profile extends Model
     public function savedProfiles(): HasMany
     {
         return $this->hasMany(SavedProfile::class, 'profile_id');
+    }
+
+    // Phase 27: the pages of this profile (text, pictures, video, file box).
+    public function pages(): HasMany
+    {
+        // The pages of an event (event_id) are not counted or listed with the profile's own pages.
+        return $this->hasMany(ProfilePage::class)->whereNull('event_id');
     }
 
     // Phase 4, feature 26: the sections on this profile page ("Our team", "Contacts").

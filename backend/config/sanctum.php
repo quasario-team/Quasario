@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Phase 15: a login token works for 30 days, then the user signs in again.
+    'expiration' => env('SANCTUM_EXPIRATION', 60 * 24 * 30),
 
     /*
     |--------------------------------------------------------------------------

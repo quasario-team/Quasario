@@ -145,3 +145,48 @@ test('a wrong filter returns invalidField', function () {
         ->assertJsonPath('errors.city_id.0', 'invalidField')
         ->assertJsonPath('errors.job_title_id.0', 'invalidField');
 });
+
+// Phase 23: the home page asks for one screen of cards (6), and a card has its cover.
+test('per_page=6 gives 6 cards a page, and other numbers are refused', function () {
+    for ($i = 1; $i <= 7; $i++) {
+        searchProfile("Person $i");
+    }
+
+    $this->getJson('/api/v1/profiles?per_page=6')
+        ->assertOk()
+        ->assertJsonCount(6, 'data')
+        ->assertJsonPath('meta.last_page', 2);
+
+    $this->getJson('/api/v1/profiles?per_page=50')
+        ->assertStatus(422)
+        ->assertJsonPath('errors.per_page.0', 'invalidField');
+});
+
+test('a card gives its cover picture', function () {
+    searchProfile('Sami', extra: ['cover_image' => 'profiles/1/cover.jpg']);
+
+    $this->getJson('/api/v1/profiles')
+        ->assertOk()
+        ->assertJsonPath('data.0.cover_image', '/storage/profiles/1/cover.jpg');
+});
+
+// Phase 26: a random order kept by the seed, for the endless list of the home page.
+test('the same seed gives the same random order, and the pages share no card', function () {
+    for ($i = 1; $i <= 9; $i++) {
+        searchProfile("Person $i");
+    }
+
+    $first = $this->getJson('/api/v1/profiles?seed=4242&per_page=6&page=1')->assertOk()->json('data.*.id');
+    $again = $this->getJson('/api/v1/profiles?seed=4242&per_page=6&page=1')->assertOk()->json('data.*.id');
+    $second = $this->getJson('/api/v1/profiles?seed=4242&per_page=6&page=2')->assertOk()->json('data.*.id');
+
+    expect($again)->toBe($first)
+        ->and(array_intersect($first, $second))->toBe([])
+        ->and(count($first) + count($second))->toBe(9);
+});
+
+test('a seed that is not a positive number is refused', function () {
+    $this->getJson('/api/v1/profiles?seed=0')
+        ->assertStatus(422)
+        ->assertJsonPath('errors.seed.0', 'invalidField');
+});

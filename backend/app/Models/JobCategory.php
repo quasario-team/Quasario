@@ -9,10 +9,17 @@ class JobCategory extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['name'];
+    // default_image is set by CategoryImageService only (not fillable).
+    protected $fillable = ['name', 'name_en'];
 
     public function jobTitles(): HasMany
     {
         return $this->hasMany(JobTitle::class);
+    }
+
+    // Phase 17: the address of the default card picture, or null.
+    public function defaultImageUrl(): ?string
+    {
+        return $this->default_image ? '/storage/' . $this->default_image : null;
     }
 }

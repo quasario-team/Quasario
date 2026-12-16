@@ -11,7 +11,7 @@ class StoreVerificationRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            // No photo = requiredField; not JPG/PNG or bigger than 5 MB = invalidField.
+            // No photo = requiredField; not JPG/PNG or bigger than 20 MB = invalidField.
             'id_image' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:' . VerificationRequest::MAX_IMAGE_KB],
         ];
     }

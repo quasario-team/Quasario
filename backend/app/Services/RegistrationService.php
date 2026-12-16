@@ -28,6 +28,7 @@ class RegistrationService
                 'display_name' => $user->username,
                 'job_title_id' => $data['job_title_id'],
                 'city_id' => $data['city_id'],
+                'area_id' => $data['area_id'] ?? null,
                 'experience' => $data['experience'] ?? null,
             ], active: true);
 

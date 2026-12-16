@@ -37,7 +37,8 @@ abstract class ApiFormRequest extends FormRequest
         return match ($rule) {
             // RequiredWith: e.g. job_title_id sent without job_category_id.
             // RequiredWithout: e.g. no profile_image and no cover_image.
-            'Required', 'RequiredWith', 'RequiredWithout' => 'requiredField',
+            // RequiredWithoutAll: none of the profile pictures sent (phase 26).
+            'Required', 'RequiredWith', 'RequiredWithout', 'RequiredWithoutAll' => 'requiredField',
             'Unique' => 'alreadyUsed',
             StrongPassword::class => 'weakPassword',
             PlatformUrl::class => 'wrongPlatformUrl',

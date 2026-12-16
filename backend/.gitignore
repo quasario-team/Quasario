@@ -22,3 +22,5 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/storage/app/private/firebase-service-account.json
+*firebase-adminsdk*.json

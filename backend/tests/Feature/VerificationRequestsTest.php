@@ -86,7 +86,7 @@ test('I send my ID photo: it waits for an admin and is saved on the private disk
         ->assertJsonPath('data.latest_request.status', 'pending');
 });
 
-test('the photo must be a JPG or PNG of at most 5 MB', function () {
+test('the photo must be a JPG or PNG of at most 20 MB', function () {
     // No photo.
     verifyTestAs($this, $this->token)
         ->postJson($this->url, [])
@@ -98,8 +98,8 @@ test('the photo must be a JPG or PNG of at most 5 MB', function () {
         ->assertStatus(422)
         ->assertJsonPath('errors.id_image.0', 'invalidField');
 
-    // Bigger than 5 MB (5121 KB).
-    verifyTestSend($this, verifyTestPng('big.png')->size(5121))
+    // Bigger than 20 MB (20481 KB).
+    verifyTestSend($this, verifyTestPng('big.png')->size(20481))
         ->assertStatus(422)
         ->assertJsonPath('errors.id_image.0', 'invalidField');
 
