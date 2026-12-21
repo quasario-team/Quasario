@@ -1733,6 +1733,7 @@ a.event-card:hover {
 .report-card .report-reason {
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -3077,8 +3078,10 @@ a.result-card:focus-visible .result-cover {
     min-height: 68px;
     margin-bottom: 28px;
     padding: 12px 0;
-    border-image: linear-gradient(var(--overlay-bar), var(--overlay-bar)) fill
-      0 / /0 100vw;
+    border-image-source: linear-gradient(var(--overlay-bar), var(--overlay-bar));
+    border-image-slice: 0 fill;
+    border-image-width: 1;
+    border-image-outset: 0 100vw;
     box-shadow: 0 1px 0 var(--dark-line);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
@@ -6047,6 +6050,7 @@ a.pb-file:hover {
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask-composite: exclude;
   pointer-events: none;
 }
 .gradient-text__inner {
@@ -7148,6 +7152,7 @@ body:has(.landing-stage) {
 :root[data-theme="light"] .has-cube-background .result-card {
   background: rgba(255, 255, 255, 0.78);
   border-color: rgba(29, 47, 111, 0.18);
+  color: #0f1a3d;
 }
 @media (prefers-reduced-motion: reduce) {
   .orb-background {
@@ -8118,8 +8123,8 @@ body:has(.landing-track) .side-toggle:hover {
 /* ---------- 107. Assistant round button next to the menu button (2026-12-06) ---------- */
 .side-assistant {
   position: fixed;
-  inset-block-start: 14px;
-  inset-inline-end: 68px;
+  inset-block-start: 66px;
+  inset-inline-end: 16px;
   z-index: 60;
   display: inline-flex;
   align-items: center;
@@ -8173,10 +8178,12 @@ body:has(.landing-track) .side-assistant:hover {
 
 /* ---------- 108. Messages and notifications round buttons beside the menu (2026-12-06) ---------- */
 .side-quick-chat {
-  inset-inline-end: 120px;
+  inset-block-start: 118px;
+  inset-inline-end: 16px;
 }
 .side-quick-bell {
-  inset-inline-end: 172px;
+  inset-block-start: 170px;
+  inset-inline-end: 16px;
 }
 .side-quick {
   font-size: 18px;
@@ -8208,13 +8215,16 @@ body:has(.landing-track) .side-assistant:hover {
     block-size: 40px;
   }
   .side-assistant {
-    inset-inline-end: 62px;
+    inset-block-start: 62px;
+    inset-inline-end: 16px;
   }
   .side-quick-chat {
-    inset-inline-end: 108px;
+    inset-block-start: 110px;
+    inset-inline-end: 16px;
   }
   .side-quick-bell {
-    inset-inline-end: 154px;
+    inset-block-start: 158px;
+    inset-inline-end: 16px;
   }
   .app-header,
   .chat-head,
@@ -11439,6 +11449,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+  line-clamp: 3;
   overflow: hidden;
 }
 .pb-page .mc-text {
@@ -12598,6 +12609,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+  line-clamp: 3;
   overflow: hidden;
   color: var(--text-light);
   font-size: 14px;
@@ -12697,6 +12709,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
 .ec-comment {
   flex: 1;
   -webkit-line-clamp: 4;
+  line-clamp: 4;
   color: var(--text-light);
   font-size: 15px;
   line-height: 1.7;
@@ -12801,6 +12814,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
   order: 2;
   flex: 0 0 auto;
   -webkit-line-clamp: 4;
+  line-clamp: 4;
   font-size: 15px;
   line-height: 1.65;
 }
@@ -13145,6 +13159,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
   overflow-wrap: anywhere;
 }
@@ -13181,6 +13196,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+  line-clamp: 3;
   overflow: hidden;
   opacity: 1;
   transform: none;
@@ -13229,6 +13245,7 @@ body:has(.city-backdrop) .app-page.loading-screen,
   line-height: 1.7;
   letter-spacing: 0;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   text-wrap: pretty;
 }
 @media (min-width: 640px) {
@@ -13269,12 +13286,14 @@ body:has(.city-backdrop) .app-page.loading-screen,
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
 .gs-words .gs-caption.is-open {
   -webkit-line-clamp: unset;
+  line-clamp: unset;
   overflow: visible;
 }
 .gs-more {
@@ -14524,6 +14543,7 @@ a.result-card:focus-within .result-cover {
 }
 .apx-range::-webkit-slider-thumb {
   -webkit-appearance: none;
+  appearance: none;
   inline-size: 18px;
   block-size: 18px;
   margin-block-start: -6px;
@@ -15011,6 +15031,7 @@ a.result-card:focus-within .result-cover {
 }
 .admin-page input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none;
+  appearance: none;
   inline-size: 18px;
   block-size: 18px;
   margin-inline-start: 8px;

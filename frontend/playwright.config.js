@@ -31,7 +31,7 @@ export default defineConfig({
   webServer: [
     {
       command: "php artisan serve --port=8000",
-      cwd: "../back",
+      cwd: "../backend",
       // The e2e tests send more than 120 requests a minute from one address.
       env: { API_RATE_LIMIT: "2000" },
       url: "http://127.0.0.1:8000/up",
