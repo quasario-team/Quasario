@@ -39,6 +39,9 @@ class EventController extends Controller
         if (! empty($filters['name'])) {
             $query->where('name', 'like', '%' . self::escapeLike(trim($filters['name'])) . '%');
         }
+        if ($request->boolean('upcoming_only')) {
+            $query->whereDate('start_date', '>=', now()->toDateString());
+        }
 
         $events = $query
             ->orderByDesc('start_date')
