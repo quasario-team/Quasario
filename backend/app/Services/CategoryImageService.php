@@ -63,6 +63,14 @@ class CategoryImageService
         [['حرف يدوي', 'craft', 'handmade'], '🏺', '#A1887F'],
         [['رعاية', 'أطفال', 'اطفال', 'مسنين', 'care', 'child'], '👶', '#F06292'],
         [['عقار', 'real estate', 'property'], '🏠', '#00796B'],
+        // The later fields that matched nothing above (last, so the fields above keep their icons).
+        [['توريد', 'جملة', 'wholesale'], '📦', '#6D4C41'],
+        [['صحي'], '🩺', '#E53935'],
+        [['يدوية'], '🏺', '#A1887F'],
+        [['عمالة', 'labor'], '👷', '#F57C00'],
+        [['إنساني', 'انساني', 'تنموي', 'humanitarian'], '🤝', '#00695C'],
+        [['تجزئة', 'retail'], '🛍️', '#EF6C00'],
+        [['أخرى', 'اخرى', 'other'], '✨', '#5C6BC0'],
     ];
 
     private const OTHER = ['🧰', '#5C6BC0'];
