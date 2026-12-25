@@ -21,10 +21,8 @@ class NotificationController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $unread = $this->mine($request)->where('is_read', false)->count();
-        $unreadOnly = $request->boolean('unread_only');
 
         $notifications = $this->mine($request)
-            ->when($unreadOnly, fn(Builder $query) => $query->where('is_read', false))
             ->orderByDesc('id')
             ->paginate(self::PER_PAGE);
 
